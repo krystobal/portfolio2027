@@ -1,0 +1,218 @@
+/**
+ * Site copy. Source of truth: copydeck “christophenguyen.com — Homepage, rework v4”.
+ * IDs in comments (e.g. 2.1) point to copydeck rows. Do not rewrite approved copy here;
+ * change the copydeck first, then this file.
+ */
+
+/**
+ * The site’s own address, used for canonical links, the sitemap and social previews.
+ * 1. NEXT_PUBLIC_SITE_URL if you set it (at launch: https://christophenguyen.com)
+ * 2. otherwise the Vercel production address (e.g. https://christophenguyen-site.vercel.app),
+ *    which Vercel provides automatically while you preview
+ * 3. otherwise localhost (running on your own computer)
+ */
+function siteUrl() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "http://localhost:3000";
+}
+
+export const SITE = {
+  name: "Christophe Nguyen",
+  url: siteUrl(),
+  /** false while previewing: search engines are asked not to index the site. */
+  allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
+  title: "Christophe Nguyen | Senior Art Director, UI/UX & Design Systems", // 0.1
+  description:
+    "Montreal Senior Art Director at Ogilvy specializing in UI/UX and design systems. I turn complex healthcare and brand content into clear, on-brand experiences.", // 0.2
+  tagline: "Senior Art Director | UI/UX & Design Systems", // 0.3
+  email: "hello@christophenguyen.com", // 7.4
+  cvPath: "/cv/christophe-nguyen-cv.pdf",
+  locale: "en_CA",
+  signOff: "Fueled by southern pho and Bialetti-brewed coffee.", // 9.4
+};
+
+/**
+ * Social profiles (7.5, 9.2). ⚑ URLs are NOT in the copydeck. Fill them in before launch;
+ * a profile with url: null is simply not rendered (and is left out of JSON-LD sameAs).
+ */
+export const SOCIAL: { label: string; name: string; url: string | null }[] = [
+  { name: "LinkedIn", label: "Christophe Nguyen on LinkedIn (opens in a new tab)", url: null },
+  { name: "Instagram", label: "Christophe Nguyen on Instagram (opens in a new tab)", url: null },
+  { name: "Behance", label: "Christophe Nguyen on Behance (opens in a new tab)", url: null },
+  { name: "Darkroom", label: "Christophe Nguyen on Darkroom (opens in a new tab)", url: null },
+];
+
+export const HERO = {
+  h1a: "Hi! I’m Christophe,", // 2.1
+  h1b: "a Senior Art Director specializing in UI/UX and design systems.", // 2.2
+  lede: "I turn complex content into clear, on-brand digital experiences.", // 2.3
+  body: "Based in Montreal, I’ve spent more than 15 years taking brands from concept to production. Today, I’m a Senior Art Director at Ogilvy, where I lead digital projects for international pharmaceutical and healthcare brands.", // 2.4
+  cta1: "Get in touch", // 2.5
+  cta2: "Download my CV", // 2.6
+};
+
+export const SERVICES = {
+  h2: "Making the complex clear, consistent and on-brand", // 3.1
+  intro:
+    "I bring art direction, interface design and systems thinking together, so every screen looks right, works well and stays consistent as a brand grows.", // 3.2
+  items: [
+    {
+      title: "Art Direction", // 3.3
+      text: "I set the visual direction for campaigns and digital experiences, and guide teams from first concept to final production.",
+      list: ["Creative Concept Development", "Brand Identity and Visual Language", "Storytelling through Visuals", "Team Leadership and Mentoring"],
+    },
+    {
+      title: "UI Design", // 3.6
+      text: "I design clear, accessible interfaces that bring complex information to life with precision and craft.",
+      list: ["Visual and Interaction Design", "Wireframing and Prototyping", "Responsive Design", "Accessible Design (WCAG)"],
+    },
+    {
+      title: "UX Design", // 3.9
+      text: "I map how people read and move through content, then shape structures and flows that make complex topics easy to follow.",
+      list: ["User Research", "Usability Testing", "Information Architecture", "User Flows and Journeys"],
+    },
+    {
+      title: "Design Systems", // 3.12
+      text: "I build and maintain design systems that keep multi-brand work consistent and make production easier to scale.",
+      list: ["Component Libraries", "Multi-Brand Systems", "Design Standards and Governance", "Figma Training for Design Teams"],
+    },
+  ],
+};
+
+export type MetricKind = "Result" | "Scope";
+
+export type NdaCase = {
+  id: string;
+  category: string;
+  metric: string;
+  metricText: string;
+  kind: MetricKind;
+  deliverable: string;
+  description: string;
+  demo?: string;
+  /** ⚑ false = waiting for confirmation (see npm run prelaunch). */
+  approved: boolean;
+  note?: string;
+};
+
+export const WORK = {
+  h2: "Recent work under NDA", // 4.15
+  intro:
+    "Most of my recent work is for pharmaceutical and healthcare brands and can’t be shown publicly. Here are six examples, with brands kept confidential.", // 4.16
+  closing: "Detailed walkthroughs are available on request.", // 4.21a
+  cta: "Get in touch", // 4.21
+};
+
+// 4.17 – 4.20c. Category labels are typed in sentence case; caps are CSS.
+export const NDA_CASES: NdaCase[] = [
+  {
+    id: "oncology",
+    category: "Oncology screening campaign",
+    metric: "56%",
+    metricText: "lower cost per pledge than 5 comparable league programs",
+    kind: "Result",
+    deliverable: "Pledge campaign for a pro sports league partnership",
+    description: "A pledge form and live team leaderboard that turned fan rivalry into cancer-screening pledges.",
+    approved: false,
+    note: "Copydeck 4.17: confirm the campaign result can be shared publicly (PRD OQ2).",
+  },
+  {
+    id: "haematology",
+    category: "Haematology brand",
+    metric: "≤ 2",
+    metricText: "clicks to reach any page, from 70+ screens of trial data",
+    kind: "Scope",
+    deliverable: "Website for healthcare professionals",
+    description: "70+ screens of clinical trial data organized into 2 patient-type paths, with headline results visible at a glance.",
+    demo: "/demos/two-click-map",
+    approved: true,
+  },
+  {
+    id: "vaccine",
+    category: "Vaccine brand",
+    metric: "19 / 19",
+    metricText: "desktop pages with a matching mobile design, across 14 content routes",
+    kind: "Scope",
+    deliverable: "Website for healthcare professionals",
+    description: "Evidence, patient scenarios, safety and coverage in one decision-led path, with each layout matched to the type of content.",
+    approved: true,
+  },
+  {
+    id: "psychiatry",
+    category: "Psychiatry brand",
+    metric: "127",
+    metricText: "desktop and mobile screens on one design system for 2 conditions",
+    kind: "Scope",
+    deliverable: "Patient and caregiver website",
+    description: "One website for two conditions, explaining the treatment, how to take it and its safety information in clear, accessible language.",
+    demo: "/demos/one-system-two-conditions",
+    approved: true,
+  },
+  {
+    id: "digestive",
+    category: "Digestive health brand",
+    metric: "208",
+    metricText: "approved screens in one system: 2 patient audiences, 10 regulatory modules",
+    kind: "Scope",
+    deliverable: "iPad sales aid for physicians",
+    description: "A modular sales aid that follows the doctor’s questions in any order, with every claim referenced and safety information always in view.",
+    demo: "/demos/any-order-sales-aid",
+    approved: true,
+  },
+  {
+    id: "respiratory",
+    category: "Respiratory brand",
+    metric: "6 → 1",
+    metricText: "clinical panels turned into one tailored conversation",
+    kind: "Scope",
+    deliverable: "Interactive patient profile builder for healthcare professionals",
+    description: "A tool inside an iPad sales aid: the rep and physician build a real patient together, and each answer opens the most relevant evidence.",
+    demo: "/demos/profile-builder",
+    approved: true,
+  },
+];
+
+export const ABOUT = {
+  h2: "Behind the designs", // 5.2
+  portraitAlt: "Portrait of Christophe Nguyen, Senior Art Director in Montreal", // 5.1
+  portraitCredit: "Photo: Yang Guo",
+  p1: "I’m a Senior Art Director at Ogilvy in Montreal, where I lead digital projects for international pharmaceutical and healthcare brands. My path started in Liège, Belgium, in graphic design, web and 3D, and led me to UI/UX and design systems. I work in both French and English.", // 5.3
+  p2: "I thrive on collaborating with other creative minds to bring out the best in every project. I rely on open communication to understand my clients’ goals, and I enjoy sharing what I know, from training designers in Figma to setting shared design standards.", // 5.4
+  p3: "During my spare time, there’s a good chance you’ll find me practicing Muay Thai or exploring the world through my camera lens.", // 5.5
+  cta: "Download my CV", // 5.6
+};
+
+// 6.1–6.2. ⚑ Official SVG logos still to collect (copydeck §12); names render as wordmarks until then.
+export const BRANDS = {
+  h2: "Brands I’ve worked with",
+  names: ["AstraZeneca", "Boehringer Ingelheim", "Pfizer", "GSK", "AbbVie", "Abbott", "Astellas", "Viatris", "Browning", "Winchester", "Just For Laughs", "Smartbox"],
+};
+
+export const CONTACT = {
+  leadIn: "Want to chat, play table soccer or work on a project together?", // 7.1
+  h2: "Let’s connect", // 7.2
+  cta: "Get in touch", // 7.3
+};
+
+// Archive (4.3–4.14). Metrics were never confirmed, so no metric slot (PRD §6.6).
+export const ARCHIVE = [
+  {
+    name: "TANK Worldwide",
+    oneLiner: "Agency website combining a bold visual system, interaction design and motion.",
+    tags: ["Visual Design", "Interaction Design", "Motion Design"],
+    alt: "Collage of TANK Worldwide website pages on desktop and mobile, including the Work, People, News and Contact pages",
+  },
+  {
+    name: "Synergie Bois",
+    oneLiner: "Website redesign built on a clearer information architecture, so visitors find what they need faster.",
+    tags: ["Information Architecture Optimization", "Art Direction", "Website Design"],
+    alt: "Collage of Synergie Bois website pages on desktop, tablet and mobile",
+  },
+  {
+    name: "Sublime",
+    oneLiner: "E-commerce website shaped by stakeholder and customer interviews, personas and customer journeys.",
+    tags: ["UX Research", "Information Architecture", "Art Direction", "Website Design"],
+    alt: "Collage of Sublime e-commerce website pages on desktop and mobile, showing product listings and product pages",
+  },
+];
