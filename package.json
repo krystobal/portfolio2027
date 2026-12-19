@@ -1,0 +1,28 @@
+{
+  "name": "christophenguyen-site",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "prelaunch": "node scripts/prelaunch-check.mjs"
+  },
+  "engines": { "node": ">=20.9" },
+  "dependencies": {
+    "geist": "^1.9.2",
+    "lenis": "^1.3.30",
+    "next": "16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "typescript": "^5.9.3"
+  }
+}
