@@ -6,10 +6,9 @@
 
 /**
  * The site’s own address, used for canonical links, the sitemap and social previews.
- * 1. NEXT_PUBLIC_SITE_URL if you set it (at launch: https://christophenguyen.com)
- * 2. otherwise the Vercel production address (e.g. https://christophenguyen-site.vercel.app),
- *    which Vercel provides automatically while you preview
- * 3. otherwise localhost (running on your own computer)
+ * 1. NEXT_PUBLIC_SITE_URL if set (at launch: https://christophenguyen.com)
+ * 2. otherwise the Vercel production address, provided automatically while previewing
+ * 3. otherwise localhost
  */
 function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");

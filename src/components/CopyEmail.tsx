@@ -13,7 +13,6 @@ export function CopyEmail({ email }: { email: string }) {
       className="icon-btn"
       aria-label={done ? "Email address copied" : "Copy email address"}
       data-cursor={done ? "Copied" : "Copy"}
-      data-magnet
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(email);

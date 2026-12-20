@@ -4,6 +4,6 @@ import { DEMOS } from "@/content/demos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const routes = ["", "/about", "/playground", "/colophon", "/archive", "/privacy", ...DEMOS.map((d) => `/demos/${d.slug}`)];
-  return routes.map((r) => ({ url: `${SITE.url}${r}`, lastModified: now, changeFrequency: "monthly", priority: r === "" ? 1 : r.startsWith("/demos") ? 0.8 : 0.6 }));
+  const pages = ["", "/about", "/playground", "/archive", "/colophon", "/privacy", ...DEMOS.map((d) => `/demos/${d.slug}`)];
+  return pages.map((p) => ({ url: `${SITE.url}${p}`, lastModified: now, changeFrequency: "monthly", priority: p === "" ? 1 : p.startsWith("/demos") ? 0.8 : 0.6 }));
 }

@@ -1,150 +1,60 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PREFS_EVENT } from "@/lib/prefs";
 
 /**
- * “Soft matter” background (PRD §7.5). A static CSS gradient renders first and stays the
- * fallback; the WebGL field fades in after the page is idle. Raw WebGL (no library),
- * half resolution (the field is blurry by design), DPR capped at 1.5, 30 fps.
- * Not started with reduced motion, Save-Data, no WebGL, or software-only WebGL (no GPU).
- * A watchdog falls back to the CSS gradient if the first frames run slow.
+ * Warm background field (PRD §7.4): two slow light blooms (signal red, sand) drifting on a canvas.
+ * v0.3: no on/off setting. It stays still with reduced motion (CSS gradient fallback), pauses
+ * when the tab is hidden and runs at ~30 fps to stay light.
  */
-const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
-const FRAG = `precision mediump float;
-uniform vec2 r;uniform float t;uniform vec2 m;uniform vec3 bg;uniform vec3 c1;uniform vec3 c2;uniform float k;
-float blob(vec2 p,vec2 c,float s){return exp(-pow(length(p-c)/s,2.)*1.7);}
-void main(){
-  vec2 uv=gl_FragCoord.xy/r;float a=r.x/r.y;vec2 p=vec2(uv.x*a,uv.y);
-  float b=sin(t*1.5707963)*.5+.5;
-  vec2 p1=vec2(.10*a+.07*sin(t*.37),.36+.06*cos(t*.29));
-  vec2 p2=vec2(.94*a+.06*cos(t*.31),.95+.05*sin(t*.41));
-  vec2 p3=vec2(m.x*a,m.y);
-  vec3 col=bg;
-  col=mix(col,c1,blob(p,p1,.55+.04*b)*.42*k);
-  col=mix(col,c2,blob(p,p2,.5+.03*b)*.34*k);
-  col=mix(col,c1,blob(p,p3,.28+.03*b)*.20*k);
-  gl_FragColor=vec4(col,1.);
-}`;
-
-const hex = (h: string): [number, number, number] => {
-  const m = h.trim().replace("#", "");
-  const n = parseInt(m.length === 3 ? m.split("").map((c) => c + c).join("") : m, 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-};
-
 export function BackgroundField() {
-  const wrap = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
-
   useEffect(() => {
-    const root = wrap.current!, canvas = cv.current!;
-    const html = document.documentElement;
-    const saveData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || saveData) return;
-
-    let gl: WebGLRenderingContext | null = null;
-    let prog: WebGLProgram | null = null;
-    let raf = 0, disposed = false;
+    const rm = matchMedia("(prefers-reduced-motion: reduce)");
+    if (rm.matches) return;
+    const canvas = cv.current!, ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let w = 0, h = 0, raf = 0, last = 0;
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    const size = () => { w = innerWidth; h = innerHeight; canvas.width = Math.round(w * dpr / 2); canvas.height = Math.round(h * dpr / 2); };
+    size();
+    const css = () => { const s = getComputedStyle(document.documentElement); return { a: s.getPropertyValue("--signal").trim() || "#f4250e", b: s.getPropertyValue("--sand").trim() || "#c9b8a3", light: document.documentElement.dataset.theme === "light" }; };
+    let col = css();
+    const onTheme = () => { col = css(); };
     const t0 = performance.now();
-    const mouse = { x: 0.6, y: 0.5, tx: 0.6, ty: 0.5 };
-    let U: Record<string, WebGLUniformLocation | null> = {};
-
-    const paused = () => html.hasAttribute("data-pause-motion") || document.hidden;
-    let last = 0;
-    const probe = { n: 0, sum: 0 };
-    const stop = () => { disposed = true; cancelAnimationFrame(raf); root.removeAttribute("data-live"); gl?.getExtension("WEBGL_lose_context")?.loseContext(); gl = null; };
-
-    function colors() {
-      if (!gl || !prog) return;
-      const cs = getComputedStyle(html);
-      gl.uniform3fv(U.bg, hex(cs.getPropertyValue("--bg") || "#141210"));
-      gl.uniform3fv(U.c1, hex("#f4250e"));
-      gl.uniform3fv(U.c2, hex(cs.getPropertyValue("--sand") || "#c9b8a3"));
-      gl.uniform1f(U.k, html.dataset.theme === "light" ? 0.55 : 1.0);
-    }
-    function size() {
-      if (!gl) return;
-      const dpr = Math.min(devicePixelRatio || 1, 1.5) * 0.5;
-      canvas.width = Math.max(1, Math.round(innerWidth * dpr));
-      canvas.height = Math.max(1, Math.round(innerHeight * dpr));
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(U.r, canvas.width, canvas.height);
-    }
-    function draw(now: number) {
-      raf = 0;
-      if (!gl || disposed) return;
-      if (now - last < 32) { if (!paused()) raf = requestAnimationFrame(draw); return; }
-      if (probe.n < 45 && last) { probe.sum += now - last; probe.n++; if (probe.n === 45 && probe.sum / 45 > 45) { stop(); return; } }
-      last = now;
-      mouse.x += (mouse.tx - mouse.x) * 0.06;
-      mouse.y += (mouse.ty - mouse.y) * 0.06;
-      gl.uniform1f(U.t, (now - t0) / 1000);
-      gl.uniform2f(U.m, mouse.x, mouse.y);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!paused()) raf = requestAnimationFrame(draw);
-    }
-    const play = () => { if (!raf && !paused() && gl && !disposed) raf = requestAnimationFrame(draw); };
-
-    function init() {
-      if (disposed) return;
-      gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: true });
-      if (!gl) return;
-      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
-      const renderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) { gl = null; return; }
-      const sh = (type: number, src: string) => { const s = gl!.createShader(type)!; gl!.shaderSource(s, src); gl!.compileShader(s); return s; };
-      prog = gl.createProgram()!;
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return; }
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, "p");
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      U = Object.fromEntries(["r", "t", "m", "bg", "c1", "c2", "k"].map((n) => [n, gl!.getUniformLocation(prog!, n)]));
-      size(); colors();
-      gl.uniform1f(U.t, 0); gl.uniform2f(U.m, mouse.x, mouse.y); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      root.setAttribute("data-live", "");
-      play();
-    }
-
-    const onMove = (e: PointerEvent) => { mouse.tx = e.clientX / innerWidth; mouse.ty = 1 - e.clientY / innerHeight; play(); };
-    const onResize = () => { size(); play(); };
-    const onTheme = () => { setTimeout(() => { colors(); if (gl && !raf) { gl.drawArrays(gl.TRIANGLES, 0, 3); play(); } }, 30); };
-    const onLost = (e: Event) => { e.preventDefault(); root.removeAttribute("data-live"); gl = null; };
-
-    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const handle = idle ? idle(init, { timeout: 2500 }) : window.setTimeout(init, 1200);
-
-    addEventListener("pointermove", onMove, { passive: true });
-    addEventListener("resize", onResize, { passive: true });
-    addEventListener("cn:theme", onTheme);
-    addEventListener(PREFS_EVENT, play);
-    document.addEventListener("visibilitychange", play);
-    canvas.addEventListener("webglcontextlost", onLost);
-
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(raf);
-      if (idle) (window as unknown as { cancelIdleCallback?: (h: number) => void }).cancelIdleCallback?.(handle as number); else clearTimeout(handle);
-      removeEventListener("pointermove", onMove);
-      removeEventListener("resize", onResize);
-      removeEventListener("cn:theme", onTheme);
-      removeEventListener(PREFS_EVENT, play);
-      document.removeEventListener("visibilitychange", play);
-      canvas.removeEventListener("webglcontextlost", onLost);
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    const blob = (cx: number, cy: number, r: number, c: string, a: number) => {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, hexA(c, a)); g.addColorStop(1, hexA(c, 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
     };
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (now - last < 33) return;
+      last = now;
+      const t = (now - t0) / 1000, W = canvas.width, H = canvas.height, m = Math.max(W, H);
+      ctx.clearRect(0, 0, W, H);
+      blob(W * (0.1 + 0.07 * Math.sin(t * 0.07)), H * (0.62 + 0.08 * Math.cos(t * 0.05)), m * 0.42, col.a, col.light ? 0.16 : 0.26);
+      blob(W * (0.94 + 0.05 * Math.cos(t * 0.06)), H * (0.06 + 0.07 * Math.sin(t * 0.08)), m * 0.38, col.b, col.light ? 0.3 : 0.22);
+    };
+    const onVis = () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(frame); };
+    raf = requestAnimationFrame(frame);
+    box.current!.dataset.live = "";
+    addEventListener("resize", size);
+    addEventListener("cn:theme", onTheme);
+    document.addEventListener("visibilitychange", onVis);
+    return () => { cancelAnimationFrame(raf); removeEventListener("resize", size); removeEventListener("cn:theme", onTheme); document.removeEventListener("visibilitychange", onVis); };
   }, []);
-
   return (
     <>
-      <div ref={wrap} className="bg-field" aria-hidden="true"><canvas ref={cv} /></div>
+      <div className="bg-field" ref={box} aria-hidden="true"><canvas ref={cv} /></div>
       <div className="grain" aria-hidden="true" />
     </>
   );
+}
+
+function hexA(hex: string, a: number) {
+  const m = hex.replace("#", "");
+  const n = parseInt(m.length === 3 ? m.split("").map((c) => c + c).join("") : m, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }

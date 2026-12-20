@@ -3,12 +3,7 @@ import { ARCHIVE } from "@/content/site";
 import { hasAsset } from "@/lib/assets";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({
-  title: "Earlier projects",
-  description: "Earlier website projects by Christophe Nguyen: TANK Worldwide, Synergie Bois and Sublime.",
-  path: "/archive",
-});
-
+export const metadata = pageMeta({ title: "Earlier projects", path: "/archive", description: "Earlier website, UX and art direction projects by Christophe Nguyen." });
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export default function Archive() {
@@ -17,23 +12,22 @@ export default function Archive() {
       <section className="page-head" aria-labelledby="ar-h1">
         <div className="wrap">
           <p className="eyebrow">Archive</p>
-          <h1 id="ar-h1" data-spec="auto" data-signal-rest>Earlier projects</h1>
-          <p>Work from before my current focus on healthcare and design systems.</p>
+          <h1 id="ar-h1">Earlier projects</h1>
         </div>
       </section>
       <section className="section" aria-label="Projects" style={{ paddingTop: 0 }}>
         <div className="wrap archive-list">
-          {ARCHIVE.map((p) => {
-            const img = `/images/archive/${slug(p.name)}.jpg`;
+          {ARCHIVE.map((a) => {
+            const src = `/images/archive/${slug(a.name)}.jpg`;
             return (
-              <article className="archive-item" key={p.name} aria-labelledby={`ar-${slug(p.name)}`}>
+              <article key={a.name} className="grid archive-item rv">
                 <div className="media">
-                  {hasAsset(img) ? <Image src={img} alt={p.alt} fill sizes="(max-width: 820px) 100vw, 40vw" style={{ objectFit: "cover" }} /> : <div className="ph" role="img" aria-label={p.alt}>Image placeholder<br />add {img}</div>}
+                  {hasAsset(src) ? <Image src={src} alt={a.alt} fill sizes="(max-width: 640px) 100vw, 45vw" style={{ objectFit: "cover" }} /> : <div className="ph" role="img" aria-label={a.alt}>Image placeholder<br />add {src}</div>}
                 </div>
                 <div className="txt">
-                  <h2 id={`ar-${slug(p.name)}`}>{p.name}</h2>
-                  <p>{p.oneLiner}</p>
-                  <ul className="chips" role="list" aria-label="Disciplines">{p.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+                  <h2>{a.name}</h2>
+                  <p className="muted">{a.oneLiner}</p>
+                  <ul className="chips" aria-label="Disciplines">{a.tags.map((t) => <li key={t}>{t}</li>)}</ul>
                 </div>
               </article>
             );

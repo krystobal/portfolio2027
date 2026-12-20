@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 /**
  * Preview mode (default): the site tells search engines NOT to index it, so the
  * vercel.app address never shows up in Google while you refine the site.
- * At launch, set NEXT_PUBLIC_ALLOW_INDEXING=true in Vercel (see START-HERE guide, part 6).
+ * At launch, set NEXT_PUBLIC_ALLOW_INDEXING=true in Vercel (see START-HERE guide, part 8).
  */
 const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
 

@@ -1,90 +1,91 @@
-import Link from "next/link";
-import { HERO, WORK, NDA_CASES, SERVICES, ABOUT, BRANDS, SITE } from "@/content/site";
+import { ABOUT, BRANDS, HERO, NDA_CASES, SERVICES, SITE, WORK } from "@/content/site";
 import { WHY } from "@/content/demos";
 import { CaseCard } from "@/components/CaseCard";
 import { Portrait } from "@/components/Portrait";
 import { IconArrow, IconDownload } from "@/components/Icons";
+import { hasAsset } from "@/lib/assets";
+import { jsonLd, pageMeta } from "@/lib/seo";
+import Link from "next/link";
+
+export const metadata = pageMeta({ path: "/" });
 
 export default function Home() {
+  const cv = hasAsset(SITE.cvPath);
   return (
     <>
-      {/* Hero (copydeck 2.1–2.6) */}
-      <section className="hero section" aria-labelledby="hero-title" data-why={WHY.hero}>
-        <div className="wrap grid12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
+
+      <section className="section hero" aria-labelledby="hero-title" data-why={WHY.hero}>
+        <div className="wrap grid">
           <h1 id="hero-title">
-            <span className="h1a" data-spec="auto" data-signal-rest>{HERO.h1a}</span>{" "}
-            <span className="h1b" data-spec="auto">{HERO.h1b}</span>
+            <span className="h1a">{HERO.h1a}</span>
+            <span className="h1b">{HERO.h1b}</span>
           </h1>
           <div className="hero-copy">
-            <p className="lede" data-spec="auto">{HERO.lede}</p>
+            <p className="lede">{HERO.lede}</p>
             <p className="body">{HERO.body}</p>
             <div className="btn-row">
-              <a className="btn btn-primary" href={`mailto:${SITE.email}`} data-cursor="Write" data-magnet data-umami-event="mailto_click">
-                {HERO.cta1} <IconArrow />
-              </a>
-              <a className="btn" href={SITE.cvPath} download data-cursor="Download" data-magnet data-umami-event="cv_download">
-                <IconDownload /> {HERO.cta2}<span className="sr-only"> (PDF)</span>
-              </a>
+              <a href="#contact" className="btn btn-primary" data-cursor="Say hi">{HERO.cta1}<IconArrow /></a>
+              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download">{HERO.cta2}<IconDownload /></a>}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Selected work under NDA (4.15–4.21) */}
       <section id="work" className="section" aria-labelledby="work-title" data-why={WHY.work} tabIndex={-1}>
         <div className="wrap">
-          <header className="sec-head rv">
-            <h2 id="work-title" data-spec="auto" data-signal-rest>{WORK.h2}</h2>
-            <p>{WORK.intro}</p>
+          <header className="sec-head">
+            <h2 id="work-title">{WORK.h2}</h2>
+            <p className="rv">{WORK.intro}</p>
           </header>
           <div className="cases rv-stagger">
             {NDA_CASES.map((c) => <CaseCard key={c.id} c={c} />)}
           </div>
-          <div className="work-closing">
+          <div className="work-closing rv">
             <p>{WORK.closing}</p>
-            <a className="btn" href={`mailto:${SITE.email}`} data-cursor="Write" data-magnet data-umami-event="mailto_click">{WORK.cta}</a>
+            <a href="#contact" className="btn" data-cursor="Say hi">{WORK.cta}<IconArrow /></a>
           </div>
         </div>
       </section>
 
-      {/* Services (3.1–3.14) */}
-      <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services} tabIndex={-1}>
+      <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services}>
         <div className="wrap">
-          <header className="sec-head rv">
-            <h2 id="services-title" data-spec="auto" data-signal-rest>{SERVICES.h2}</h2>
-            <p>{SERVICES.intro}</p>
+          <header className="sec-head">
+            <h2 id="services-title">{SERVICES.h2}</h2>
+            <p className="rv">{SERVICES.intro}</p>
           </header>
           <div className="services rv-stagger">
             {SERVICES.items.map((s) => (
-              <div className="service" key={s.title}>
+              <article key={s.title} className="service">
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
-                <ul>{s.list.map((l) => <li key={l}>{l}</li>)}</ul>
-              </div>
+                <ul role="list">{s.list.map((l) => <li key={l}>{l}</li>)}</ul>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* About teaser (5.1–5.3) */}
-      <section className="section" aria-labelledby="about-title" data-why={WHY.about}>
-        <div className="wrap grid12 about-teaser">
+      <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about}>
+        <div className="wrap grid about-teaser">
           <Portrait />
-          <div className="about-copy rv">
-            <h2 id="about-title" data-spec="auto" data-signal-rest>{ABOUT.h2}</h2>
-            <p>{ABOUT.p1}</p>
+          <div className="about-copy">
+            <h2 id="about-title">{ABOUT.h2}</h2>
+            <p className="rv">{ABOUT.p1}</p>
+            <p className="rv">{ABOUT.p2}</p>
+            <p className="rv">{ABOUT.p3}</p>
             <div className="btn-row">
-              <Link className="btn" href="/about" data-cursor="Open" data-magnet>More about me <IconArrow /></Link>
+              <Link href="/about" className="btn" data-cursor="Read">More about me<IconArrow /></Link>
+              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download">{ABOUT.cta}<IconDownload /></a>}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Brands (6.1–6.2) */}
-      <section className="section" aria-labelledby="brands-title" data-why={WHY.brands}>
+      <section id="brands" className="section" aria-labelledby="brands-title" data-why={WHY.brands}>
         <div className="wrap">
-          <header className="sec-head rv"><h2 id="brands-title" data-spec="auto" data-signal-rest>{BRANDS.h2}</h2></header>
-          <ul className="brands" role="list">
+          <header className="sec-head"><h2 id="brands-title">{BRANDS.h2}</h2></header>
+          <ul role="list" className="brands rv-stagger">
             {BRANDS.names.map((b) => <li key={b}>{b}</li>)}
           </ul>
         </div>

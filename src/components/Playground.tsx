@@ -1,211 +1,266 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PlaygroundItem } from "@/content/playground";
+import { IconArrow, IconClose } from "./Icons";
+import { play } from "@/lib/sound";
 import { announce } from "@/lib/announce";
 import { track } from "@/lib/track";
-import { play } from "@/lib/sound";
-import { IconClose } from "./Icons";
+
+type Mode = "canvas" | "grid" | "list";
+const MODES: { id: Mode; label: string }[] = [
+  { id: "canvas", label: "Canvas" },
+  { id: "grid", label: "Grid" },
+  { id: "list", label: "List" },
+];
+const UNIT = 92, GAP = 28, COL_W = 4 * UNIT, COLS = 6, PAD = 120, DRAG_THRESHOLD = 6;
 
 /**
- * Playground (PRD §6.4). Desktop: draggable canvas (drag, wheel, arrow keys, inertia).
- * Mobile / coarse pointers: grid. “List view” is the accessible alternative (WCAG 2.5.7)
- * and is always available. Items open in a native <dialog> viewer with prev/next.
+ * Playground (PRD §6.4), v0.3.
+ * - Segmented view control: the selected view is always visible (fixes the “List view” label bug).
+ * - Canvas: pointer capture only starts after a 6 px drag, so a plain click opens the piece.
+ * - Viewer is a native modal dialog; the Signal cursor moves into it (see SignalCursor).
  */
-const COLS = 5, COL_W = 420, ROW_GAP = 48, UNIT = 88;
-const WIDTHS = [300, 360, 260, 340, 320];
-
-/** Staggered masonry, wider than the frame so the canvas reads as bigger than the screen. Deterministic for SSR. */
-function layout(items: PlaygroundItem[]) {
-  const heights: number[] = Array.from({ length: COLS }, (_, c) => (c % 2 ? 90 : 30));
-  return items.map((it, i) => {
-    let col = 0;
-    for (let c = 1; c < COLS; c++) if (heights[c] < heights[col]) col = c;
-    const w = WIDTHS[i % WIDTHS.length];
-    const h = it.h * UNIT;
-    const x = 60 + col * COL_W + ((i * 37) % (COL_W - w - 20));
-    const y = heights[col];
-    heights[col] = y + h + ROW_GAP + ((i * 23) % 40);
-    return { x, y, w, h };
-  });
-}
-
-function Tile({ it, n }: { it: PlaygroundItem; n: number }) {
-  return (
-    <>
-      {it.src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={it.src} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      ) : (
-        <div className="ph" style={{ ["--hue" as string]: it.hue }}>{it.placeholder ? "Placeholder" : ""}</div>
-      )}
-      <span className="cap"><span>{String(n).padStart(2, "0")} · {it.kind}</span></span>
-    </>
-  );
-}
-
 export function Playground({ items }: { items: PlaygroundItem[] }) {
-  const [view, setView] = useState<"canvas" | "list">("canvas");
-  const [desktop, setDesktop] = useState(false);
-  const [openIdx, setOpenIdx] = useState<number | null>(null);
-  const pos = useMemo(() => layout(items), [items]);
-  const extent = useMemo(() => ({ w: Math.max(...pos.map((p) => p.x + p.w)) + 60, h: Math.max(...pos.map((p) => p.y + p.h)) + 60 }), [pos]);
-  const canvas = useRef<HTMLDivElement>(null);
-  const plane = useRef<HTMLDivElement>(null);
-  const dlg = useRef<HTMLDialogElement>(null);
-  const state = useRef({ x: 0, y: 0, vx: 0, vy: 0, drag: false, moved: 0, lx: 0, ly: 0, raf: 0 });
+  const [mode, setMode] = useState<Mode>("canvas");
+  const [open, setOpen] = useState<number | null>(null);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+
+  // Touch screens start in Grid: a full-height drag surface would trap page scrolling.
+  useEffect(() => { if (!matchMedia("(pointer: fine)").matches) setMode("grid"); }, []);
+
+  const show = useCallback((i: number, from?: HTMLElement | null) => {
+    if (from) opener.current = from;
+    setOpen(i);
+    if (!viewer.current?.open) viewer.current?.showModal();
+    play("press");
+    track("playground_open", { id: items[i].id });
+  }, [items]);
 
   useEffect(() => {
-    const mq = matchMedia("(pointer: fine) and (min-width: 900px)");
-    const on = () => setDesktop(mq.matches);
-    on(); mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
+    const d = viewer.current!;
+    const onClose = () => { setOpen(null); opener.current?.focus({ preventScroll: true }); };
+    d.addEventListener("close", onClose);
+    return () => d.removeEventListener("close", onClose);
   }, []);
 
-  useEffect(() => {
-    if (!desktop || view !== "canvas") return;
-    const c = canvas.current!, p = plane.current!, s = state.current;
-    const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const clamp = () => {
-      const minX = Math.min(0, c.clientWidth - extent.w), minY = Math.min(0, c.clientHeight - extent.h);
-      s.x = Math.max(minX - 60, Math.min(60, s.x)); s.y = Math.max(minY - 60, Math.min(60, s.y));
-    };
-    const apply = () => { p.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`; };
-    const glide = () => {
-      s.raf = 0;
-      if (s.drag) return;
-      s.vx *= 0.92; s.vy *= 0.92; s.x += s.vx; s.y += s.vy; clamp(); apply();
-      if (Math.abs(s.vx) + Math.abs(s.vy) > 0.2) s.raf = requestAnimationFrame(glide);
-    };
-    const down = (e: PointerEvent) => {
-      if (e.button !== 0) return;
-      s.drag = true; s.moved = 0; s.lx = e.clientX; s.ly = e.clientY; s.vx = s.vy = 0;
-      c.setPointerCapture(e.pointerId); c.setAttribute("data-dragging", "");
-    };
-    const move = (e: PointerEvent) => {
-      if (!s.drag) return;
-      const dx = e.clientX - s.lx, dy = e.clientY - s.ly;
-      s.lx = e.clientX; s.ly = e.clientY; s.moved += Math.abs(dx) + Math.abs(dy);
-      s.x += dx; s.y += dy; s.vx = dx; s.vy = dy; clamp(); apply();
-    };
-    const up = (e: PointerEvent) => {
-      if (!s.drag) return;
-      s.drag = false; c.removeAttribute("data-dragging");
-      try { c.releasePointerCapture(e.pointerId); } catch {}
-      if (!rm && !s.raf) s.raf = requestAnimationFrame(glide);
-    };
-    const wheel = (e: WheelEvent) => { e.preventDefault(); s.x -= e.deltaX; s.y -= e.deltaY; clamp(); apply(); };
-    const key = (e: KeyboardEvent) => {
-      if (e.target !== c) return;
-      const d = e.shiftKey ? 240 : 80;
-      const k: Record<string, [number, number]> = { ArrowLeft: [d, 0], ArrowRight: [-d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] };
-      if (!k[e.key]) return;
-      e.preventDefault(); s.x += k[e.key][0]; s.y += k[e.key][1]; clamp(); apply();
-    };
-    const click = (e: MouseEvent) => { if (s.moved > 6) { e.stopPropagation(); e.preventDefault(); } };
-    c.addEventListener("pointerdown", down);
-    c.addEventListener("pointermove", move);
-    c.addEventListener("pointerup", up);
-    c.addEventListener("pointercancel", up);
-    c.addEventListener("wheel", wheel, { passive: false });
-    c.addEventListener("keydown", key);
-    c.addEventListener("click", click, true);
-    s.x = Math.round((c.clientWidth - extent.w) / 2); s.y = -10; clamp(); apply();
-    return () => {
-      cancelAnimationFrame(s.raf);
-      c.removeEventListener("pointerdown", down); c.removeEventListener("pointermove", move);
-      c.removeEventListener("pointerup", up); c.removeEventListener("pointercancel", up);
-      c.removeEventListener("wheel", wheel); c.removeEventListener("keydown", key);
-      c.removeEventListener("click", click, true);
-    };
-  }, [desktop, view, extent]);
-
-  const open = (i: number) => {
-    setOpenIdx(i);
-    dlg.current?.showModal();
-    play("press");
-    track("playground_item_open", { item: items[i].id });
-  };
-  const step = (d: number) => {
-    if (openIdx == null) return;
-    const n = (openIdx + d + items.length) % items.length;
-    setOpenIdx(n);
+  const step = (dir: 1 | -1) => setOpen((i) => {
+    if (i === null) return i;
+    const n = (i + dir + items.length) % items.length;
     announce(`${items[n].title}, ${n + 1} of ${items.length}`);
-  };
-  const cur = openIdx != null ? items[openIdx] : null;
+    play("hover");
+    return n;
+  });
+
+  const item = open !== null ? items[open] : null;
 
   return (
-    <>
+    <div className="pg">
       <div className="pg-bar">
-        <p className="pg-hint" id="pg-hint">
-          {view === "list" ? "All pieces as a list." : desktop ? "Drag, scroll or use the arrow keys to explore. Select a piece to open it." : "Select a piece to open it."}
+        <fieldset className="seg">
+          <legend className="sr-only">View</legend>
+          {MODES.map((m) => (
+            <label key={m.id} data-cursor={m.label}>
+              <input type="radio" name="pg-view" value={m.id} checked={mode === m.id}
+                onChange={() => { setMode(m.id); play("press"); announce(`${m.label} view`); track("playground_view", { view: m.id }); }} />
+              <span>{m.label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="pg-hint" aria-live="polite">
+          {mode === "canvas" ? "Drag, scroll or use the arrow keys to explore. Click a piece to open it." : mode === "grid" ? "Every piece at a glance. Select one to open it." : "Titles and types only, quickest to scan."}
         </p>
-        <button type="button" className="btn btn-sm" aria-pressed={view === "list"} onClick={() => { setView(view === "list" ? "canvas" : "list"); announce(view === "list" ? "Canvas view" : "List view"); }} data-cursor={view === "list" ? "Canvas" : "List"}>
-          List view
-        </button>
       </div>
 
-      {view === "list" ? (
-        <ul className="pg-list" role="list">
+      {mode === "canvas" && <Canvas items={items} onOpen={show} />}
+
+      {mode === "grid" && (
+        <ul role="list" className="pg-grid">
           {items.map((it, i) => (
             <li key={it.id}>
-              <button type="button" onClick={() => open(i)} data-cursor="View">
-                <span className="n">{String(i + 1).padStart(2, "0")}</span>
+              <button type="button" className="pg-tile" style={{ ["--hue" as string]: it.hue }} onClick={(e) => show(i, e.currentTarget)} data-cursor="View">
+                <Media it={it} sizes="(max-width: 640px) 100vw, 25vw" />
+                <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {mode === "list" && (
+        <ol role="list" className="pg-list">
+          {items.map((it, i) => (
+            <li key={it.id}>
+              <button type="button" onClick={(e) => show(i, e.currentTarget)} data-cursor="View">
+                <span className="n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <span className="t">{it.title}</span>
                 <span className="k">{it.kind}</span>
               </button>
             </li>
           ))}
-        </ul>
-      ) : desktop ? (
-        <div ref={canvas} className="pg-canvas" tabIndex={0} role="region" aria-label="Playground canvas" aria-describedby="pg-hint" data-lenis-prevent data-cursor="Drag">
-          <div ref={plane} className="pg-plane" style={{ width: extent.w, height: extent.h }}>
-            {items.map((it, i) => (
-              <button key={it.id} type="button" className="pg-tile" onClick={() => open(i)} data-cursor="View"
-                style={{ ["--x" as string]: `${pos[i].x}px`, ["--y" as string]: `${pos[i].y}px`, ["--w" as string]: `${pos[i].w}px`, ["--h" as string]: `${pos[i].h}px` }}>
-                <span className="sr-only">{it.title}, {it.kind}</span>
-                <Tile it={it} n={i + 1} />
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="pg-grid">
-          {items.map((it, i) => (
-            <button key={it.id} type="button" className="pg-tile" onClick={() => open(i)}>
-              <span className="sr-only">{it.title}, {it.kind}</span>
-              <Tile it={it} n={i + 1} />
-            </button>
-          ))}
-        </div>
+        </ol>
       )}
 
-      <dialog ref={dlg} className="viewer" aria-labelledby="viewer-title" data-lenis-prevent onClose={() => setOpenIdx(null)}
-        onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}>
-        {cur && (
+      <dialog ref={viewer} className="viewer" aria-labelledby="pg-v-title"
+        onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); step(1); } if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } }}
+        onClick={(e) => { if (e.target === e.currentTarget) viewer.current?.close(); }}>
+        {item && (
           <div className="viewer-in">
-            <div className="viewer-bar">
-              <h2 id="viewer-title" style={{ fontSize: "var(--step-1)" }}>{cur.title}</h2>
-              <button type="button" className="icon-btn" aria-label="Close" onClick={() => dlg.current?.close()}><IconClose /></button>
-            </div>
-            <div className="viewer-media">
-              {cur.src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={cur.src} alt={cur.alt ?? ""} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-              ) : (
-                <div className="ph" style={{ ["--hue" as string]: cur.hue }} role="img" aria-label="Placeholder image">Placeholder · {cur.kind}</div>
-              )}
+            <div className="viewer-media" style={{ ["--hue" as string]: item.hue }}>
+              <Media it={item} sizes="(max-width: 1024px) 100vw, 64rem" big />
             </div>
             <div className="viewer-bar">
-              <p className="muted">{cur.caption}</p>
+              <div>
+                <h2 id="pg-v-title" style={{ fontSize: "var(--step-2)" }}>{item.title}</h2>
+                <p className="muted">{item.kind} · {item.caption}</p>
+              </div>
               <div className="btn-row">
-                <button type="button" className="btn btn-sm" onClick={() => step(-1)}>Previous</button>
-                <button type="button" className="btn btn-sm" onClick={() => step(1)}>Next</button>
+                <button type="button" className="icon-btn" aria-label="Previous piece" data-cursor="Previous" onClick={() => step(-1)}><span style={{ display: "grid", transform: "scaleX(-1)" }}><IconArrow /></span></button>
+                <button type="button" className="icon-btn" aria-label="Next piece" data-cursor="Next" onClick={() => step(1)}><IconArrow /></button>
+                <button type="button" className="icon-btn" aria-label="Close" data-cursor="Close" onClick={() => viewer.current?.close()}><IconClose /></button>
               </div>
             </div>
           </div>
         )}
       </dialog>
-    </>
+    </div>
+  );
+}
+
+function Media({ it, sizes, big = false }: { it: PlaygroundItem; sizes: string; big?: boolean }) {
+  if (it.src && !it.placeholder) return <Image src={it.src} alt={it.alt ?? ""} fill sizes={sizes} style={{ objectFit: big ? "contain" : "cover" }} />;
+  return <span className="ph" style={{ ["--hue" as string]: it.hue }} role={big ? "img" : undefined} aria-label={big ? `${it.title} (placeholder)` : undefined}>{big ? "Placeholder · replace with the real piece" : ""}</span>;
+}
+
+/* ------------------------------------------------------------- canvas -- */
+function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number, from: HTMLElement) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const plane = useRef<HTMLDivElement>(null);
+  const pos = useRef({ x: 0, y: 0 });
+
+  // Masonry layout on a large plane, offset per column so it reads as a scattered wall.
+  const layout = useMemo(() => {
+    const heights = Array.from({ length: COLS }, (_, c) => PAD + [0, 140, 60, 200, 30, 120][c]);
+    const tiles = items.map((it) => {
+      const c = heights.indexOf(Math.min(...heights));
+      const w = it.w * UNIT, h = it.h * UNIT;
+      const x = PAD + c * (COL_W + GAP) + (COL_W - w) / 2;
+      const y = heights[c];
+      heights[c] += h + GAP + 24;
+      return { x, y, w, h };
+    });
+    return { tiles, W: PAD * 2 + COLS * COL_W + (COLS - 1) * GAP, H: Math.max(...heights) + PAD };
+  }, [items]);
+
+  const apply = useCallback(() => {
+    const b = box.current, p = plane.current;
+    if (!b || !p) return;
+    const minX = Math.min(0, b.clientWidth - layout.W), minY = Math.min(0, b.clientHeight - layout.H);
+    pos.current.x = Math.max(minX, Math.min(0, pos.current.x));
+    pos.current.y = Math.max(minY, Math.min(0, pos.current.y));
+    p.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
+  }, [layout]);
+
+  useEffect(() => {
+    const b = box.current!;
+    // start centred
+    pos.current = { x: (b.clientWidth - layout.W) / 2, y: -60 };
+    apply();
+    let sx = 0, sy = 0, px0 = 0, py0 = 0, down = false, dragging = false, id = -1;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      down = true; dragging = false; id = e.pointerId;
+      sx = e.clientX; sy = e.clientY; px0 = pos.current.x; py0 = pos.current.y;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down || e.pointerId !== id) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!dragging) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return; // still a click
+        dragging = true;
+        b.setPointerCapture(id);
+        b.dataset.dragging = "";
+      }
+      pos.current.x = px0 + dx; pos.current.y = py0 + dy;
+      apply();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      down = false;
+      if (dragging) {
+        if (b.hasPointerCapture(id)) b.releasePointerCapture(id);
+        // swallow the click that ends a drag
+        const stop = (ev: MouseEvent) => { ev.stopPropagation(); ev.preventDefault(); };
+        b.addEventListener("click", stop, { capture: true, once: true });
+        setTimeout(() => b.removeEventListener("click", stop, { capture: true }), 0);
+        delete b.dataset.dragging;
+        dragging = false;
+      }
+    };
+    const onWheel = (e: WheelEvent) => {
+      const before = { ...pos.current };
+      pos.current.x -= e.deltaX + (e.shiftKey ? e.deltaY : 0);
+      if (!e.shiftKey) pos.current.y -= e.deltaY;
+      apply();
+      // At the edge of the canvas, let the page scroll on.
+      if (pos.current.x !== before.x || pos.current.y !== before.y) e.preventDefault();
+    };
+    const onResize = () => apply();
+    b.addEventListener("pointerdown", onDown);
+    b.addEventListener("pointermove", onMove);
+    b.addEventListener("pointerup", onUp);
+    b.addEventListener("pointercancel", onUp);
+    b.addEventListener("wheel", onWheel, { passive: false });
+    addEventListener("resize", onResize);
+    return () => {
+      b.removeEventListener("pointerdown", onDown);
+      b.removeEventListener("pointermove", onMove);
+      b.removeEventListener("pointerup", onUp);
+      b.removeEventListener("pointercancel", onUp);
+      b.removeEventListener("wheel", onWheel);
+      removeEventListener("resize", onResize);
+    };
+  }, [apply, layout]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.target !== box.current) return;
+    const k = { ArrowLeft: [120, 0], ArrowRight: [-120, 0], ArrowUp: [0, 120], ArrowDown: [0, -120] }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    pos.current.x += k[0]; pos.current.y += k[1];
+    apply();
+  };
+
+  // Keep a keyboard-focused tile in view.
+  const onFocus = (e: React.FocusEvent) => {
+    const t = e.target as HTMLElement;
+    // Keyboard only: panning on a mouse click would move the tile out from under the pointer
+    // between mousedown and mouseup, and the click would never reach it.
+    if (!t.classList.contains("pg-tile") || !box.current || !t.matches(":focus-visible")) return;
+    const i = Number(t.dataset.i), r = layout.tiles[i], b = box.current;
+    pos.current.x = -(r.x + r.w / 2 - b.clientWidth / 2);
+    pos.current.y = -(r.y + r.h / 2 - b.clientHeight / 2);
+    apply();
+    b.scrollTop = 0; b.scrollLeft = 0;
+  };
+
+  return (
+    <div ref={box} className="pg-canvas" tabIndex={0} role="region" aria-label="Playground canvas. Use the arrow keys to move around, or Tab through the pieces." data-lenis-prevent data-cursor="Drag" onKeyDown={onKey} onFocus={onFocus}>
+      <div ref={plane} className="pg-plane" style={{ width: layout.W, height: layout.H }}>
+        {items.map((it, i) => {
+          const r = layout.tiles[i];
+          return (
+            <button key={it.id} type="button" className="pg-tile" data-i={i} data-cursor="View"
+              style={{ ["--x" as string]: `${r.x}px`, ["--y" as string]: `${r.y}px`, ["--w" as string]: `${r.w}px`, ["--h" as string]: `${r.h}px`, ["--hue" as string]: it.hue }}
+              onClick={(e) => onOpen(i, e.currentTarget)}>
+              <Media it={it} sizes={`${r.w}px`} />
+              <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

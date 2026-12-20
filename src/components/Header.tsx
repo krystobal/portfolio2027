@@ -1,26 +1,105 @@
-import Link from "next/link";
-import { Logo } from "./Logo";
-import { NavLinks, ThemeToggle, SoundToggle, DesignerToggle, SettingsMenu, MobileMenu, HeaderScrollWatch } from "./HeaderTools";
-import { SITE } from "@/content/site";
+"use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Logo } from "./Logo";
+import { IconClose, IconGrid, IconMenu, IconMoon, IconSound, IconSun } from "./Icons";
+import { SITE } from "@/content/site";
+import { getTheme, setTheme, type Theme } from "@/lib/prefs";
+import { play, setSound, soundEnabled } from "@/lib/sound";
+import { announce } from "@/lib/announce";
+import { DV_EVENT, dvOn, setDv } from "./DesignerView";
+
+const NAV = [
+  { href: "/#work", label: "Work", match: (p: string) => p.startsWith("/demos") },
+  { href: "/about", label: "About", match: (p: string) => p === "/about" },
+  { href: "/playground", label: "Playground", match: (p: string) => p === "/playground" },
+];
+
+/**
+ * Header with three tools: sound, theme, Designer’s view (PRD §5.2, §7.7).
+ * v0.3: the system-cursor and background-motion settings were removed. Touch, reduced motion
+ * and high contrast still switch the effects off automatically.
+ */
 export function Header() {
+  const path = usePathname();
+  const [theme, setT] = useState<Theme>("dark");
+  const [sound, setS] = useState(true);
+  const [dv, setD] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    setT(getTheme());
+    setS(soundEnabled());
+    setD(dvOn());
+    const onDv = (e: Event) => setD((e as CustomEvent<boolean>).detail);
+    const onScroll = () => setScrolled(scrollY > 8);
+    onScroll();
+    addEventListener(DV_EVENT, onDv);
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => { removeEventListener(DV_EVENT, onDv); removeEventListener("scroll", onScroll); };
+  }, []);
+
+  useEffect(() => { menu.current?.close(); }, [path]);
+
+  const tools = (
+    <>
+      <button type="button" className="icon-btn" aria-pressed={sound} aria-label="Interface sounds" data-cursor={sound ? "Sound off" : "Sound on"}
+        onClick={() => { const v = !sound; setS(v); setSound(v); announce(v ? "Sounds on" : "Sounds off"); }}>
+        <IconSound on={sound} />
+      </button>
+      <button type="button" className="icon-btn" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} data-cursor={theme === "dark" ? "Light" : "Dark"}
+        onClick={() => { const t = theme === "dark" ? "light" : "dark"; setT(t); setTheme(t); play("press"); announce(`${t === "dark" ? "Dark" : "Light"} theme`); }}>
+        {theme === "dark" ? <IconSun /> : <IconMoon />}
+      </button>
+      <button type="button" className="icon-btn" aria-pressed={dv} aria-label="Designer’s view: show grid and specs" data-cursor={dv ? "Hide specs" : "Show specs"}
+        onClick={() => { const v = !dv; setD(v); setDv(v); play(v ? "on" : "off"); announce(v ? "Designer’s view on" : "Designer’s view off"); }}>
+        <IconGrid />
+      </button>
+    </>
+  );
+
   return (
-    <header className="site-header">
+    <header className="site-header" data-scrolled={scrolled ? "" : undefined}>
       <div className="wrap header-in">
-        <Link href="/" className="brand" data-cursor="Home" aria-label={`${SITE.name}, home`}>
+        <Link href="/" className="brand" aria-label={`${SITE.name}, home`} data-cursor="Home">
           <Logo />
           <span className="brand-name" aria-hidden="true">{SITE.name}</span>
         </Link>
-        <NavLinks />
+        <nav className="nav" aria-label="Main">
+          <ul role="list">
+            {NAV.map((n) => (
+              <li key={n.href}><Link href={n.href} aria-current={n.match(path) ? "page" : undefined}>{n.label}</Link></li>
+            ))}
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
         <div className="tools">
-          <DesignerToggle />
-          <ThemeToggle />
-          <SettingsMenu />
-          <MobileMenu name={SITE.name} />
-          <SoundToggle />
+          {tools}
+          <button type="button" className="icon-btn menu-btn" aria-label="Open menu" aria-haspopup="dialog" onClick={() => { menu.current?.showModal(); play("press"); }}>
+            <IconMenu />
+          </button>
         </div>
       </div>
-      <HeaderScrollWatch />
+
+      <dialog ref={menu} className="menu-dialog" aria-label="Menu">
+        <div className="menu-in">
+          <div className="menu-top">
+            <Link href="/" className="brand" aria-label={`${SITE.name}, home`}><Logo /></Link>
+            <button type="button" className="icon-btn" aria-label="Close menu" onClick={() => menu.current?.close()}><IconClose /></button>
+          </div>
+          <nav aria-label="Main (mobile)">
+            <ul role="list" className="menu-links">
+              <li><Link href="/">Home</Link></li>
+              {NAV.map((n) => (<li key={n.href}><Link href={n.href} aria-current={n.match(path) ? "page" : undefined}>{n.label}</Link></li>))}
+              <li><a href="#contact" onClick={() => menu.current?.close()}>Contact</a></li>
+            </ul>
+          </nav>
+          <div className="menu-foot">{tools}</div>
+        </div>
+      </dialog>
     </header>
   );
 }

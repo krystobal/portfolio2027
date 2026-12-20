@@ -8,9 +8,9 @@ export function Contact() {
     <section id="contact" className="contact" aria-labelledby="contact-title" data-why={WHY.contact} tabIndex={-1}>
       <div className="wrap">
         <p className="lead rv">{CONTACT.leadIn}</p>
-        <h2 id="contact-title" className="rv" data-spec="auto" data-signal-rest>{CONTACT.h2}</h2>
+        <h2 id="contact-title">{CONTACT.h2}</h2>
         <div className="contact-row rv">
-          <a className="btn btn-primary" href={`mailto:${SITE.email}`} data-cursor="Write" data-magnet data-umami-event="mailto_click">
+          <a className="btn btn-primary" href={`mailto:${SITE.email}`} data-cursor="Write" data-umami-event="mailto_click">
             {CONTACT.cta}
           </a>
           <p className="email-line">
