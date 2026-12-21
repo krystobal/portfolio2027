@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Warm background field (PRD §7.4): two slow light blooms (signal red, sand) drifting on a canvas.
- * v0.3: no on/off setting. It stays still with reduced motion (CSS gradient fallback), pauses
+ * No on/off setting. It stays still with reduced motion (CSS gradient fallback), pauses
  * when the tab is hidden and runs at ~30 fps to stay light.
  */
 export function BackgroundField() {
@@ -15,9 +15,9 @@ export function BackgroundField() {
     if (rm.matches) return;
     const canvas = cv.current!, ctx = canvas.getContext("2d");
     if (!ctx) return;
-    let w = 0, h = 0, raf = 0, last = 0;
+    let raf = 0, last = 0;
     const dpr = Math.min(1.5, devicePixelRatio || 1);
-    const size = () => { w = innerWidth; h = innerHeight; canvas.width = Math.round(w * dpr / 2); canvas.height = Math.round(h * dpr / 2); };
+    const size = () => { canvas.width = Math.round(innerWidth * dpr / 2); canvas.height = Math.round(innerHeight * dpr / 2); };
     size();
     const css = () => { const s = getComputedStyle(document.documentElement); return { a: s.getPropertyValue("--signal").trim() || "#f4250e", b: s.getPropertyValue("--sand").trim() || "#c9b8a3", light: document.documentElement.dataset.theme === "light" }; };
     let col = css();

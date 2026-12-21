@@ -17,8 +17,8 @@ const MODES: { id: Mode; label: string }[] = [
 const UNIT = 92, GAP = 28, COL_W = 4 * UNIT, COLS = 6, PAD = 120, DRAG_THRESHOLD = 6;
 
 /**
- * Playground (PRD §6.4), v0.3.
- * - Segmented view control: the selected view is always visible (fixes the “List view” label bug).
+ * Playground (PRD §6.4).
+ * - Segmented view control: the selected view is always visible.
  * - Canvas: pointer capture only starts after a 6 px drag, so a plain click opens the piece.
  * - Viewer is a native modal dialog; the Signal cursor moves into it (see SignalCursor).
  */
@@ -109,7 +109,7 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
         {item && (
           <div className="viewer-in">
             <div className="viewer-media" style={{ ["--hue" as string]: item.hue }}>
-              <Media it={item} sizes="(max-width: 1024px) 100vw, 64rem" big />
+              <Media it={item} sizes="(max-width: 1280px) 100vw, 80rem" big />
             </div>
             <div className="viewer-bar">
               <div>
@@ -157,15 +157,16 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
   const apply = useCallback(() => {
     const b = box.current, p = plane.current;
     if (!b || !p) return;
-    const minX = Math.min(0, b.clientWidth - layout.W), minY = Math.min(0, b.clientHeight - layout.H);
-    pos.current.x = Math.max(minX, Math.min(0, pos.current.x));
-    pos.current.y = Math.max(minY, Math.min(0, pos.current.y));
+    // On screens wider than the plane, centre it instead of pinning it left.
+    const minX = Math.min(0, b.clientWidth - layout.W), maxX = Math.max(0, (b.clientWidth - layout.W) / 2);
+    const minY = Math.min(0, b.clientHeight - layout.H), maxY = Math.max(0, (b.clientHeight - layout.H) / 2);
+    pos.current.x = minX === 0 ? maxX : Math.max(minX, Math.min(0, pos.current.x));
+    pos.current.y = minY === 0 ? maxY : Math.max(minY, Math.min(0, pos.current.y));
     p.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
   }, [layout]);
 
   useEffect(() => {
     const b = box.current!;
-    // start centred
     pos.current = { x: (b.clientWidth - layout.W) / 2, y: -60 };
     apply();
     let sx = 0, sy = 0, px0 = 0, py0 = 0, down = false, dragging = false, id = -1;
@@ -191,7 +192,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
       down = false;
       if (dragging) {
         if (b.hasPointerCapture(id)) b.releasePointerCapture(id);
-        // swallow the click that ends a drag
         const stop = (ev: MouseEvent) => { ev.stopPropagation(); ev.preventDefault(); };
         b.addEventListener("click", stop, { capture: true, once: true });
         setTimeout(() => b.removeEventListener("click", stop, { capture: true }), 0);

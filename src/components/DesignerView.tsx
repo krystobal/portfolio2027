@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Designer’s view (PRD §7.7), v0.3.
+ * Designer’s view (PRD §7.7).
  * - Column overlay that matches the real layout grid: 4 columns < 640 px, 8 from 640 px, 12 from 1024 px.
  * - Specs measured live from the rendered page (nothing hard-coded, so they never drift):
  *   heading level + type (size / line height / weight / tracking), colour token + hex + contrast,
@@ -50,14 +50,15 @@ export function DesignerView() {
   useEffect(() => {
     if (!on) { clear(); return; }
     let t = 0;
-    const run = () => { clearTimeout(t); t = window.setTimeout(() => { annotate(); redlines(lines.current); setBp(badge()); }, 120); };
+    const box = lines.current;
+    const run = () => { clearTimeout(t); t = window.setTimeout(() => { annotate(); redlines(box); setBp(badge()); }, 120); };
     run();
     const t2 = window.setTimeout(run, 700); // after page transition and fonts
     const ro = new ResizeObserver(run);
     ro.observe(document.body);
     addEventListener("resize", run);
     addEventListener("cn:theme", run);
-    return () => { clearTimeout(t); clearTimeout(t2); ro.disconnect(); removeEventListener("resize", run); removeEventListener("cn:theme", run); clear(); if (lines.current) lines.current.innerHTML = ""; };
+    return () => { clearTimeout(t); clearTimeout(t2); ro.disconnect(); removeEventListener("resize", run); removeEventListener("cn:theme", run); clear(); if (box) box.innerHTML = ""; };
   }, [on, path]);
 
   return (
@@ -79,10 +80,13 @@ function clear() {
 
 function badge() {
   const w = innerWidth;
-  const cols = getComputedStyle(document.documentElement).getPropertyValue("--cols").trim();
-  const gutter = Math.round(parseFloat(getComputedStyle(document.querySelector(".wrap")!).paddingLeft));
+  const cs = getComputedStyle(document.documentElement);
+  const cols = cs.getPropertyValue("--cols").trim();
+  const g = document.querySelector<HTMLElement>(".dv-grid .grid");
+  const gutter = g ? Math.round(parseFloat(getComputedStyle(g).columnGap)) : 0;
+  const margin = g ? Math.round(parseFloat(getComputedStyle(g.parentElement!).paddingLeft)) : 0;
   const name = w < 640 ? "Mobile" : w < 1024 ? "Tablet" : "Desktop";
-  return `${name} · ${cols} columns · ${w}px · gutter ${gutter}`;
+  return `${name} · ${cols} columns · ${w}px · gutter ${gutter} · margin ${margin}`;
 }
 
 const px = (v: string) => Math.round(parseFloat(v) || 0);

@@ -11,11 +11,11 @@ export const metadata = pageMeta({ title: "How this site is built", path: "/colo
 
 const ROWS: [string, string][] = [
   ["Framework", "Next.js (App Router) with React, mostly server-rendered"],
-  ["Type", "Geist and Geist Mono"],
-  ["Grid", "4 columns on mobile, 8 on tablet (from 640 px), 12 on desktop (from 1024 px)"],
+  ["Type", "Geist and Geist Mono, fluid up to 2560 px screens"],
+  ["Grid", "4 columns on mobile, 8 on tablet (from 640 px), 12 on desktop (from 1024 px), full width"],
   ["Themes", "Dark (default) and light"],
   ["Motion", "CSS scroll-driven animations; smooth scrolling with Lenis on mouse and trackpad only"],
-  ["Sound", "Short synthesized interface cues, on by default, remembered per browser"],
+  ["Sound", "Off by default. Spa-style ambient music and interface sounds, generated live in the browser"],
   ["Hosting", "Vercel"],
   ["Analytics", "Umami, cookie-free"],
 ];
@@ -43,9 +43,9 @@ export default function Colophon() {
             <p>Built to WCAG 2.2 AA. Every page is usable with a keyboard and a screen reader, and text keeps its full contrast while it animates.</p>
             <p>The effects adapt on their own instead of asking you to configure them:</p>
             <ul>
-              <li>With <em>reduce motion</em> turned on in your system settings, parallax, page wipes, smooth scrolling and the moving background stop.</li>
+              <li>With <em>reduce motion</em> turned on in your system settings, parallax, page wipes, smooth scrolling, button lean and the moving background stop.</li>
               <li>On touch screens, and in Windows high-contrast mode, the custom cursor steps aside and your system cursor returns.</li>
-              <li>Sound is never the only signal: everything you hear is also shown on screen.</li>
+              <li>Sound stays off until you turn it on, and it is never the only signal: everything you hear is also shown on screen.</li>
             </ul>
           </div>
         </div>

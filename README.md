@@ -1,4 +1,4 @@
-# christophenguyen.com — v0.3
+# christophenguyen.com — v0.4
 
 Custom Next.js portfolio. Hosted on Vercel (Framework Preset: **Next.js**).
 
@@ -8,6 +8,7 @@ Custom Next.js portfolio. Hosted on Vercel (Framework Preset: **Next.js**).
 | Homepage, About, NDA cases, brands, contact | `src/content/site.ts` |
 | Demo texts + Designer’s view “Why” notes | `src/content/demos.ts` |
 | Playground pieces + About timeline | `src/content/playground.ts` |
+| Spa music and interface sounds | `src/lib/sound.ts` |
 | Portrait | `public/images/portrait.jpg` |
 | CV (download buttons appear once it exists) | `public/cv/christophe-nguyen-cv.pdf` |
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE, SOCIAL } from "@/content/site";
+import { Year } from "./Year";
 
 export function Footer() {
   const social = SOCIAL.filter((s) => s.url);
@@ -37,7 +38,7 @@ export function Footer() {
           </div>
         </div>
         <div className="foot-base">
-          <p>© {new Date().getFullYear()} {SITE.name}</p>
+          <p>© <Year built={new Date().getFullYear()} /> {SITE.name}</p>
           <p>{SITE.signOff}</p>
         </div>
       </div>

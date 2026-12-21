@@ -135,7 +135,7 @@ function AnyOrder() {
 /* 4. One system, two conditions -------------------------------------------- */
 const THEMES = {
   a: { name: "Condition A", accent: "#3f6fd8", soft: "#e6edfb", shape: "50%" },
-  b: { name: "Condition B", accent: "#2f8f6b", soft: "#e2f3ec", shape: "14px" },
+  b: { name: "Condition B", accent: "#23775a", soft: "#e2f3ec", shape: "14px" },
 };
 function OneSystem() {
   const [t, setT] = useState<"a" | "b">("a");

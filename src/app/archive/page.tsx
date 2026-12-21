@@ -22,7 +22,7 @@ export default function Archive() {
             return (
               <article key={a.name} className="grid archive-item rv">
                 <div className="media">
-                  {hasAsset(src) ? <Image src={src} alt={a.alt} fill sizes="(max-width: 640px) 100vw, 45vw" style={{ objectFit: "cover" }} /> : <div className="ph" role="img" aria-label={a.alt}>Image placeholder<br />add {src}</div>}
+                  {hasAsset(src) ? <Image src={src} alt={a.alt} fill sizes="(max-width: 640px) 100vw, 50vw" style={{ objectFit: "cover" }} /> : <div className="ph" role="img" aria-label={a.alt}>Image placeholder<br />add {src}</div>}
                 </div>
                 <div className="txt">
                   <h2>{a.name}</h2>

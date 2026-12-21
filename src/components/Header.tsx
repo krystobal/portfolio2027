@@ -18,14 +18,13 @@ const NAV = [
 ];
 
 /**
- * Header with three tools: sound, theme, Designer’s view (PRD §5.2, §7.7).
- * v0.3: the system-cursor and background-motion settings were removed. Touch, reduced motion
- * and high contrast still switch the effects off automatically.
+ * Header with three tools: sound & music, theme, Designer’s view (PRD §5.2, §7.7).
+ * Icons only; each tool’s name appears as the cursor’s hover label (and is its accessible name).
  */
 export function Header() {
   const path = usePathname();
   const [theme, setT] = useState<Theme>("dark");
-  const [sound, setS] = useState(true);
+  const [sound, setS] = useState(false);
   const [dv, setD] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
@@ -46,16 +45,16 @@ export function Header() {
 
   const tools = (
     <>
-      <button type="button" className="icon-btn" aria-pressed={sound} aria-label="Interface sounds" data-cursor={sound ? "Sound off" : "Sound on"}
-        onClick={() => { const v = !sound; setS(v); setSound(v); announce(v ? "Sounds on" : "Sounds off"); }}>
+      <button type="button" className="icon-btn" aria-pressed={sound} aria-label="Sound and music" data-cursor={sound ? "Sound off" : "Sound on"}
+        onClick={() => { const v = !sound; setS(v); setSound(v); announce(v ? "Sound and music on" : "Sound and music off"); }}>
         <IconSound on={sound} />
       </button>
       <button type="button" className="icon-btn" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} data-cursor={theme === "dark" ? "Light" : "Dark"}
         onClick={() => { const t = theme === "dark" ? "light" : "dark"; setT(t); setTheme(t); play("press"); announce(`${t === "dark" ? "Dark" : "Light"} theme`); }}>
         {theme === "dark" ? <IconSun /> : <IconMoon />}
       </button>
-      <button type="button" className="icon-btn" aria-pressed={dv} aria-label="Designer’s view: show grid and specs" data-cursor={dv ? "Hide specs" : "Show specs"}
-        onClick={() => { const v = !dv; setD(v); setDv(v); play(v ? "on" : "off"); announce(v ? "Designer’s view on" : "Designer’s view off"); }}>
+      <button type="button" className="icon-btn" aria-pressed={dv} aria-label="Designer’s view" aria-describedby="dv-desc" data-cursor="Designer’s view"
+        onClick={() => { const v = !dv; setD(v); setDv(v); play(v ? "on" : "off"); announce(v ? "Designer’s view on: grid and specs shown" : "Designer’s view off"); }}>
         <IconGrid />
       </button>
     </>
@@ -63,6 +62,7 @@ export function Header() {
 
   return (
     <header className="site-header" data-scrolled={scrolled ? "" : undefined}>
+      <span id="dv-desc" className="sr-only">Shows the layout grid and design specs</span>
       <div className="wrap header-in">
         <Link href="/" className="brand" aria-label={`${SITE.name}, home`} data-cursor="Home">
           <Logo />
@@ -78,7 +78,7 @@ export function Header() {
         </nav>
         <div className="tools">
           {tools}
-          <button type="button" className="icon-btn menu-btn" aria-label="Open menu" aria-haspopup="dialog" onClick={() => { menu.current?.showModal(); play("press"); }}>
+          <button type="button" className="icon-btn menu-btn" aria-label="Open menu" aria-haspopup="dialog" data-cursor="Menu" onClick={() => { menu.current?.showModal(); play("press"); }}>
             <IconMenu />
           </button>
         </div>

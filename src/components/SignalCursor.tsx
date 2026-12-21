@@ -4,20 +4,25 @@ import { useEffect } from "react";
 import { play } from "@/lib/sound";
 
 /**
- * Signal cursor (PRD §7.3), v0.3 rewrite.
+ * Signal cursor (PRD §7.3).
  * - Follows the pointer exactly: no spring, no easing, no idle movement. It only moves when the mouse moves.
- * - Hover labels come from data-cursor. No magnetic lean on buttons.
+ * - Hover labels come from data-cursor.
+ * - v0.4: buttons and header icons lean toward the cursor (max 6 px across, 4 px down/up),
+ *   easing back when the cursor leaves. Off with reduced motion.
  * - Built imperatively so it can move into an open modal <dialog>: dialogs render in the
  *   browser’s top layer, above every z-index, so the cursor must live inside them to stay visible.
  * - Off automatically on touch screens and in Windows high-contrast mode (system cursor returns).
  */
 const INTERACTIVE = "a[href], button, [role='button'], label, summary, select, [data-cursor]";
 const TEXT = "input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']), textarea, [contenteditable='true']";
+const LEAN = ".btn, .site-header .icon-btn";
+const LEAN_X = 6, LEAN_Y = 4;
 
 export function SignalCursor() {
   useEffect(() => {
     const fine = matchMedia("(pointer: fine)");
     const forced = matchMedia("(forced-colors: active)");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
     if (!fine.matches || forced.matches) return;
 
     const html = document.documentElement;
@@ -34,6 +39,8 @@ export function SignalCursor() {
     let target: Element | null = null;
     let label = "";
     let host: HTMLElement = document.body;
+    let leanEl: HTMLElement | null = null;
+    let leanRect: DOMRect | null = null;
 
     const setLabel = (t: string) => {
       if (t === label) return;
@@ -57,6 +64,18 @@ export function SignalCursor() {
       }
     };
 
+    const releaseLean = () => {
+      if (leanEl) leanEl.style.translate = "";
+      leanEl = null; leanRect = null;
+    };
+    const lean = () => {
+      if (!leanEl || !leanRect) return;
+      const r = leanRect;
+      const dx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / (r.width / 2)));
+      const dy = Math.max(-1, Math.min(1, (y - (r.top + r.height / 2)) / (r.height / 2)));
+      leanEl.style.translate = `${(dx * LEAN_X).toFixed(2)}px ${(dy * LEAN_Y).toFixed(2)}px`;
+    };
+
     // Write the position once per frame, exactly where the pointer is.
     const render = () => {
       raf = 0;
@@ -68,6 +87,7 @@ export function SignalCursor() {
         const dx = r.left - x, dy = r.top + 13 - y;
         if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { ox += dx; oy += dy; el.style.transform = `translate3d(${x - ox}px, ${y - oy - 13}px, 0)`; }
       }
+      lean();
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(render); };
 
@@ -77,8 +97,8 @@ export function SignalCursor() {
       el.hidden = false;
       delete el.dataset.away;
       if (x > innerWidth - 180) el.dataset.flip = ""; else delete el.dataset.flip;
-      schedule();
       updateTarget(e.target as Element | null);
+      schedule();
     };
 
     const updateTarget = (t: Element | null) => {
@@ -87,10 +107,12 @@ export function SignalCursor() {
       const hit = textEl ? null : t?.closest?.(INTERACTIVE) ?? null;
       if (hit === target) return;
       target = hit;
+      releaseLean();
       if (hit && !(hit as HTMLButtonElement).disabled) {
         el.dataset.on = "";
         setLabel(hit.getAttribute("data-cursor") ?? "");
         play("hover");
+        if (!still.matches && hit.matches(LEAN)) { leanEl = hit as HTMLElement; leanRect = hit.getBoundingClientRect(); }
       } else {
         delete el.dataset.on;
         setLabel("");
@@ -99,8 +121,8 @@ export function SignalCursor() {
 
     const onDown = () => { el.dataset.press = ""; };
     const onUp = () => { delete el.dataset.press; };
-    const onLeave = (e: MouseEvent) => { if (!e.relatedTarget) el.dataset.away = ""; };
-    const onBlur = () => { el.dataset.away = ""; };
+    const onLeave = (e: MouseEvent) => { if (!e.relatedTarget) { el.dataset.away = ""; releaseLean(); target = null; } };
+    const onBlur = () => { el.dataset.away = ""; releaseLean(); target = null; };
 
     // Re-host the cursor in the topmost open modal dialog (top layer), or back in <body>.
     const rehost = () => {
@@ -111,6 +133,7 @@ export function SignalCursor() {
       ox = 0; oy = 0;
       host.appendChild(el);
       target = null;
+      releaseLean();
       updateTarget(document.elementFromPoint(x, y));
       schedule();
     };
@@ -118,6 +141,12 @@ export function SignalCursor() {
     mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
     // While a dialog animates in, keep correcting the offset for its transform.
     const onAnim = () => { if (host !== document.body) schedule(); };
+    const onScroll = () => {
+      if (x < 0) return;
+      target = null; // positions changed: re-measure the lean target
+      updateTarget(document.elementFromPoint(x, y));
+      schedule();
+    };
 
     // A mouse plugged in or removed mid-visit
     const onFine = () => { if (!fine.matches) { el.hidden = true; html.classList.remove("has-signal"); } else html.classList.add("has-signal"); };
@@ -125,11 +154,9 @@ export function SignalCursor() {
     addEventListener("pointermove", onMove, { passive: true });
     addEventListener("pointerdown", onDown, { passive: true });
     addEventListener("pointerup", onUp, { passive: true });
-    document.addEventListener("mouseleave", onLeave);
     document.documentElement.addEventListener("mouseleave", onLeave);
     addEventListener("blur", onBlur);
     addEventListener("animationend", onAnim, true);
-    const onScroll = () => { if (x >= 0) updateTarget(document.elementFromPoint(x, y)); };
     addEventListener("scroll", onScroll, { passive: true });
     fine.addEventListener("change", onFine);
     forced.addEventListener("change", onFine);
@@ -138,7 +165,6 @@ export function SignalCursor() {
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerdown", onDown);
       removeEventListener("pointerup", onUp);
-      document.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       removeEventListener("blur", onBlur);
       removeEventListener("animationend", onAnim, true);
@@ -147,6 +173,7 @@ export function SignalCursor() {
       forced.removeEventListener("change", onFine);
       mo.disconnect();
       cancelAnimationFrame(raf);
+      releaseLean();
       el.remove();
       html.classList.remove("has-signal");
     };

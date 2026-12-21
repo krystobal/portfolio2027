@@ -1,34 +1,19 @@
 # Changelog
 
-## v0.3.0 (December 2026)
+## v0.4.0 (December 2026)
+- **Button lean is back**: buttons and header icons lean up to 6 px toward the cursor and ease back when it leaves. Off with reduced motion.
+- **Designer’s view**: the grid icon stays icon-only; its name, “Designer’s view”, appears as the cursor’s hover label (and is announced to screen readers).
+- **Sound off by default**, choice remembered. Turning it on starts spa-style ambient music generated live in the browser
+  (slow warm pad chords and soft chimes in D major pentatonic, long reverb, no beat), fading in over 3 s; it pauses when the tab is hidden.
+  Interface sounds re-voiced to match: soft chime (hover), wooden tap (click), breath (page change), two-note chime (on/off).
+- **Full width**: layouts now span the screen. Running text keeps a readable line length (~65–75 characters);
+  type, margins and spacing scale up to 2560 px screens, then stop growing. NDA cards show 3 per row from 1280 px.
+- **Copyright year updates itself** in the visitor’s browser (no redeploy needed on 1 January).
+- Logo re-traced from the original logo_CN_2024.png.
 
-**Cursor**
-- The red triangle now follows the mouse exactly: no spring, no lag, and it never moves on its own when idle.
-- Hover labels kept. Removed the magnetic “lean” on buttons.
-- The cursor now shows inside pop-ups (Playground viewer, walkthrough form).
-
-**Designer’s view**
-- Real layout grid and overlay: 4 columns on mobile, 8 on tablet (640 px+), 12 on desktop (1024 px+).
-- New live specs, measured from the page: heading level, type size/line height/weight/tracking,
-  colour token + hex + contrast ratio, component dimensions, spacing redlines, breakpoint badge.
-
-**Sound**
-- Background hum removed. Short click/hover sounds kept. Sound is on by default and the visitor’s choice is remembered.
-  (Browsers stay silent until the first click or key press; that is a browser rule.)
-
-**Settings removed**
-- “System cursor” and “Background motion” settings removed. Touch screens, reduced motion and
-  Windows high contrast still switch the effects off automatically.
-
-**Scroll effects (new)**
-- Hero layers separate, metric cards rise in sequence and numbers grow, section titles drift,
-  the portrait moves slower than its frame, “Let’s connect” grows into place. All off with reduced motion.
-
-**Playground**
-- Canvas: clicking a piece opens it (dragging still pans).
-- View control is now a Canvas / Grid / List switch that always shows the current view.
-- Touch screens start in Grid so the canvas can’t trap page scrolling.
-
-**Unchanged for now**
-- “How this site is built” (/colophon) stays for the moment; it will be removed for the final version
-  (`npm run prelaunch` reminds you).
+## v0.3.0
+- Exact-follow cursor (no spring, no idle drift), cursor visible inside pop-ups.
+- Designer’s view: 4 / 8 / 12-column grid, live specs (type, colour + contrast, component sizes, redlines, breakpoint).
+- Background hum removed; system-cursor and background-motion settings removed (automatic fallbacks kept).
+- Scroll effects: hero layers, metric cards, drifting titles, portrait parallax, “Let’s connect”.
+- Playground: canvas click opens pieces; Canvas / Grid / List switch.
