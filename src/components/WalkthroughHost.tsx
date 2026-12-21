@@ -72,7 +72,7 @@ export function WalkthroughHost() {
   const errList = Object.entries(errors) as [keyof Errors, string][];
 
   return (
-    <dialog ref={dlg} className="wt" aria-labelledby="wt-title">
+    <dialog ref={dlg} className="wt glass glass-strong" aria-labelledby="wt-title">
       <div className="wt-in">
         <div className="wt-top">
           <h2 id="wt-title">Request a walkthrough</h2>

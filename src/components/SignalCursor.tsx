@@ -7,16 +7,15 @@ import { play } from "@/lib/sound";
  * Signal cursor (PRD §7.3).
  * - Follows the pointer exactly: no spring, no easing, no idle movement. It only moves when the mouse moves.
  * - Hover labels come from data-cursor.
- * - v0.4: buttons and header icons lean toward the cursor (max 6 px across, 4 px down/up),
- *   easing back when the cursor leaves. Off with reduced motion.
- * - Built imperatively so it can move into an open modal <dialog>: dialogs render in the
- *   browser’s top layer, above every z-index, so the cursor must live inside them to stay visible.
+ * - Buttons and header icons lean toward the cursor (max 6 px across, 4 px down/up). Off with reduced motion.
+ * - v0.5: lights the edge of nearby frosted-glass panels where the cursor is (--gx / --gy / --gh).
+ * - Built imperatively so it can move into an open modal <dialog> (top layer).
  * - Off automatically on touch screens and in Windows high-contrast mode (system cursor returns).
  */
 const INTERACTIVE = "a[href], button, [role='button'], label, summary, select, [data-cursor]";
 const TEXT = "input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']), textarea, [contenteditable='true']";
 const LEAN = ".btn, .site-header .icon-btn";
-const LEAN_X = 6, LEAN_Y = 4;
+const LEAN_X = 6, LEAN_Y = 4, GLOW_REACH = 140;
 
 export function SignalCursor() {
   useEffect(() => {
@@ -41,6 +40,7 @@ export function SignalCursor() {
     let host: HTMLElement = document.body;
     let leanEl: HTMLElement | null = null;
     let leanRect: DOMRect | null = null;
+    const lit = new Set<HTMLElement>();
 
     const setLabel = (t: string) => {
       if (t === label) return;
@@ -75,19 +75,31 @@ export function SignalCursor() {
       const dy = Math.max(-1, Math.min(1, (y - (r.top + r.height / 2)) / (r.height / 2)));
       leanEl.style.translate = `${(dx * LEAN_X).toFixed(2)}px ${(dy * LEAN_Y).toFixed(2)}px`;
     };
+    // Glass edge highlight: only panels within reach of the pointer are updated.
+    const glow = () => {
+      document.querySelectorAll<HTMLElement>(".glass").forEach((g) => {
+        const r = g.getBoundingClientRect();
+        const near = x > r.left - GLOW_REACH && x < r.right + GLOW_REACH && y > r.top - GLOW_REACH && y < r.bottom + GLOW_REACH && r.width > 0;
+        if (near) {
+          g.style.setProperty("--gx", `${(x - r.left).toFixed(0)}px`);
+          g.style.setProperty("--gy", `${(y - r.top).toFixed(0)}px`);
+          if (!lit.has(g)) { g.style.setProperty("--gh", "1"); lit.add(g); }
+        } else if (lit.has(g)) { g.style.setProperty("--gh", "0"); lit.delete(g); }
+      });
+    };
+    const unglow = () => { lit.forEach((g) => g.style.setProperty("--gh", "0")); lit.clear(); };
 
     // Write the position once per frame, exactly where the pointer is.
     const render = () => {
       raf = 0;
       el.style.transform = `translate3d(${x - ox}px, ${y - oy - 13}px, 0)`;
       if (host !== document.body) {
-        // Inside a dialog whose opening animation transforms it, “fixed” is relative to the dialog.
-        // Measure and correct so the tip still sits exactly on the pointer.
         const r = el.getBoundingClientRect();
         const dx = r.left - x, dy = r.top + 13 - y;
         if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { ox += dx; oy += dy; el.style.transform = `translate3d(${x - ox}px, ${y - oy - 13}px, 0)`; }
       }
       lean();
+      glow();
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(render); };
 
@@ -121,10 +133,9 @@ export function SignalCursor() {
 
     const onDown = () => { el.dataset.press = ""; };
     const onUp = () => { delete el.dataset.press; };
-    const onLeave = (e: MouseEvent) => { if (!e.relatedTarget) { el.dataset.away = ""; releaseLean(); target = null; } };
-    const onBlur = () => { el.dataset.away = ""; releaseLean(); target = null; };
+    const onLeave = (e: MouseEvent) => { if (!e.relatedTarget) { el.dataset.away = ""; releaseLean(); unglow(); target = null; } };
+    const onBlur = () => { el.dataset.away = ""; releaseLean(); unglow(); target = null; };
 
-    // Re-host the cursor in the topmost open modal dialog (top layer), or back in <body>.
     const rehost = () => {
       const open = Array.from(document.querySelectorAll<HTMLDialogElement>("dialog[open]")).filter((d) => d.matches(":modal"));
       const next = open.length ? open[open.length - 1] : document.body;
@@ -139,16 +150,14 @@ export function SignalCursor() {
     };
     const mo = new MutationObserver(rehost);
     mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
-    // While a dialog animates in, keep correcting the offset for its transform.
     const onAnim = () => { if (host !== document.body) schedule(); };
     const onScroll = () => {
       if (x < 0) return;
-      target = null; // positions changed: re-measure the lean target
+      target = null;
       updateTarget(document.elementFromPoint(x, y));
       schedule();
     };
 
-    // A mouse plugged in or removed mid-visit
     const onFine = () => { if (!fine.matches) { el.hidden = true; html.classList.remove("has-signal"); } else html.classList.add("has-signal"); };
 
     addEventListener("pointermove", onMove, { passive: true });
@@ -174,6 +183,7 @@ export function SignalCursor() {
       mo.disconnect();
       cancelAnimationFrame(raf);
       releaseLean();
+      unglow();
       el.remove();
       html.classList.remove("has-signal");
     };

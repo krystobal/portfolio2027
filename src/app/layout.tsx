@@ -8,7 +8,7 @@ import { Logo } from "@/components/Logo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Contact } from "@/components/Contact";
-import { BackgroundField } from "@/components/BackgroundField";
+import { InkField } from "@/components/InkField";
 import { SignalCursor } from "@/components/SignalCursor";
 import { PageTransitions } from "@/components/PageTransitions";
 import { DesignerView } from "@/components/DesignerView";
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <div className="intro-ov" aria-hidden="true"><Logo animated /></div>
-        <BackgroundField />
+        <InkField />
         <Header />
         <main id="main" tabIndex={-1}>
           {children}
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <IntroSkip />
         <Analytics />
         <div id="cn-announcer" className="sr-only" aria-live="polite" aria-atomic="true" />
-        {!SITE.allowIndexing && <p className="preview-ribbon" aria-hidden="true">Preview · not indexed</p>}
+        {!SITE.allowIndexing && <p className="preview-ribbon glass" aria-hidden="true">Preview · not indexed</p>}
       </body>
     </html>
   );

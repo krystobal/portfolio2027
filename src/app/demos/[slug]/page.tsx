@@ -22,7 +22,7 @@ export default async function DemoPage({ params }: { params: Promise<{ slug: str
   const c = NDA_CASES.find((x) => x.id === d.caseId)!;
   return (
     <>
-      <section className="demo-head" aria-labelledby="demo-h1">
+      <section className="demo-head" aria-labelledby="demo-h1" data-ink="cloud">
         <div className="wrap">
           <p className="eyebrow">{c.category} · {c.deliverable}</p>
           <p className="metric" style={{ viewTransitionName: `metric-${c.id}` }}><CountUp value={c.metric} /></p>
@@ -33,14 +33,14 @@ export default async function DemoPage({ params }: { params: Promise<{ slug: str
         </div>
       </section>
 
-      <section className="section" aria-labelledby="demo-try" style={{ paddingTop: "2rem" }}>
+      <section className="section" aria-labelledby="demo-try" style={{ paddingTop: "2rem" }} data-ink="clear">
         <div className="wrap">
           <h2 id="demo-try" className="sr-only">Try it</h2>
           <DemoWidget slug={d.slug} />
         </div>
       </section>
 
-      <section className="section" aria-labelledby="demo-dec">
+      <section className="section" aria-labelledby="demo-dec" data-ink="deep">
         <div className="wrap grid decision">
           <h2 id="demo-dec">The decision</h2>
           <div className="prose">

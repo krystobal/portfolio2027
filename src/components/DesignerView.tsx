@@ -6,11 +6,9 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Designer’s view (PRD §7.7).
  * - Column overlay that matches the real layout grid: 4 columns < 640 px, 8 from 640 px, 12 from 1024 px.
- * - Specs measured live from the rendered page (nothing hard-coded, so they never drift):
- *   heading level + type (size / line height / weight / tracking), colour token + hex + contrast,
- *   component dimensions, spacing redlines, and a breakpoint badge.
+ * - Specs measured live from the rendered page: heading level + type, colour token + hex + contrast,
+ *   component dimensions, spacing redlines, and a badge with breakpoint and (v0.5) the ink level.
  * - “Why” notes per section come from data-why (content/demos.ts).
- * The state lives on <html data-dv> and is kept for the session.
  */
 export const DV_EVENT = "cn:dv";
 const KEY = "cn-dv";
@@ -25,13 +23,14 @@ export function setDv(on: boolean) {
 const TYPE_SEL = "main h1:not(.hero h1), .hero .h1a, .hero .h1b, main h2, main h3:not(.case h3), .contact h2, .hero .lede, .cases .case:first-child .metric";
 const COMP_SEL: [string, string][] = [
   [".hero .btn-primary, .page-head .btn-primary", "Button"],
-  [".cases .case:first-child", "Card"],
+  [".cases .case:first-child", "Glass card"],
   ["main .portrait", "Image"],
   [".site-header .tools .icon-btn", "Icon button"],
   ["main .seg", "Segmented control"],
   [".contact .btn-primary", "Button"],
 ];
 const TOKENS: Record<string, string> = { "#F3EFE9": "--fg", "#141210": "--bg", "#A89C8E": "--muted", "#6B5F52": "--muted", "#C9B8A3": "--sand", "#B79F84": "--sand", "#F4250E": "--signal", "#C81E0A": "--signal-text", "#FFFFFF": "white" };
+const PCT: Record<string, string> = { clear: "≤ 8%", cloud: "≤ 26%", deep: "mid-tone" };
 
 export function DesignerView() {
   const path = usePathname();
@@ -52,13 +51,15 @@ export function DesignerView() {
     let t = 0;
     const box = lines.current;
     const run = () => { clearTimeout(t); t = window.setTimeout(() => { annotate(); redlines(box); setBp(badge()); }, 120); };
+    const onScroll = () => setBp(badge());
     run();
-    const t2 = window.setTimeout(run, 700); // after page transition and fonts
+    const t2 = window.setTimeout(run, 700);
     const ro = new ResizeObserver(run);
     ro.observe(document.body);
     addEventListener("resize", run);
     addEventListener("cn:theme", run);
-    return () => { clearTimeout(t); clearTimeout(t2); ro.disconnect(); removeEventListener("resize", run); removeEventListener("cn:theme", run); clear(); if (box) box.innerHTML = ""; };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => { clearTimeout(t); clearTimeout(t2); ro.disconnect(); removeEventListener("resize", run); removeEventListener("cn:theme", run); removeEventListener("scroll", onScroll); clear(); if (box) box.innerHTML = ""; };
   }, [on, path]);
 
   return (
@@ -78,6 +79,15 @@ function clear() {
   document.querySelectorAll("[data-dv-set]").forEach((el) => { el.removeAttribute("data-spec"); el.removeAttribute("data-spec-c"); el.removeAttribute("data-dv-set"); el.removeAttribute("data-dv-right"); });
 }
 
+function inkAtCentre() {
+  const y = innerHeight / 2;
+  for (const el of document.querySelectorAll("[data-ink]")) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= y && r.bottom >= y) return el.getAttribute("data-ink") || "clear";
+  }
+  return "clear";
+}
+
 function badge() {
   const w = innerWidth;
   const cs = getComputedStyle(document.documentElement);
@@ -86,7 +96,8 @@ function badge() {
   const gutter = g ? Math.round(parseFloat(getComputedStyle(g).columnGap)) : 0;
   const margin = g ? Math.round(parseFloat(getComputedStyle(g.parentElement!).paddingLeft)) : 0;
   const name = w < 640 ? "Mobile" : w < 1024 ? "Tablet" : "Desktop";
-  return `${name} · ${cols} columns · ${w}px · gutter ${gutter} · margin ${margin}`;
+  const ink = inkAtCentre();
+  return `${name} · ${cols} columns · ${w}px · gutter ${gutter} · margin ${margin} · ink ${ink} ${PCT[ink] ?? ""}`;
 }
 
 const px = (v: string) => Math.round(parseFloat(v) || 0);
@@ -118,8 +129,9 @@ function annotate() {
     const radius = px(tcs.borderTopLeftRadius);
     const pad = px(cs.paddingTop) || px(cs.paddingLeft) ? ` · pad ${px(cs.paddingTop)}/${px(cs.paddingLeft)}` : "";
     const touch = name.includes("utton") ? (Math.min(r.width, r.height) >= 24 ? " · target ✓" : " · target ✗") : "";
+    const blur = el.classList.contains("glass") ? " · blur 28" : "";
     edge(el);
-    el.setAttribute("data-spec-c", `${name} · ${Math.round(tr.width)}×${Math.round(tr.height)} · r ${radius >= 99 ? "pill" : radius}${pad}${touch}`);
+    el.setAttribute("data-spec-c", `${name} · ${Math.round(tr.width)}×${Math.round(tr.height)} · r ${radius >= 99 ? "pill" : radius}${pad}${blur}${touch}`);
     el.setAttribute("data-dv-set", "");
   }
 }

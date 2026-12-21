@@ -6,7 +6,7 @@ import { DEMOS } from "@/content/demos";
 export function CaseCard({ c }: { c: NdaCase }) {
   const demo = c.demo ? DEMOS.find((d) => `/demos/${d.slug}` === c.demo) : undefined;
   return (
-    <article className="case" aria-labelledby={`case-${c.id}`}>
+    <article className="case glass" aria-labelledby={`case-${c.id}`}>
       <h3 id={`case-${c.id}`}>{c.category}</h3>
       <p className="metric" style={{ viewTransitionName: `metric-${c.id}` }}>
         <CountUp value={c.metric} />

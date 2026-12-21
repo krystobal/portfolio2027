@@ -3,7 +3,7 @@ import { Triangle } from "@/components/Logo";
 
 export default function NotFound() {
   return (
-    <section className="section" aria-labelledby="nf-h1">
+    <section className="section" aria-labelledby="nf-h1" data-ink="cloud">
       <div className="wrap nf">
         <Triangle className="nf-tri" />
         <p className="eyebrow">404</p>

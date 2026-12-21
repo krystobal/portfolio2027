@@ -11,7 +11,7 @@ export default function About() {
   const cv = hasAsset(SITE.cvPath);
   return (
     <>
-      <section className="page-head" aria-labelledby="about-h1">
+      <section className="page-head" aria-labelledby="about-h1" data-ink="cloud">
         <div className="wrap">
           <p className="eyebrow">About</p>
           <h1 id="about-h1">{ABOUT.h2}</h1>
@@ -19,10 +19,10 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section" aria-label="Portrait and story">
+      <section className="section" aria-label="Portrait and story" data-ink="deep">
         <div className="wrap grid about-teaser">
           <Portrait priority />
-          <div className="about-copy">
+          <div className="about-copy glass">
             <p className="rv">{ABOUT.p2}</p>
             <p className="rv">{ABOUT.p3}</p>
             {cv && <div className="btn-row"><a href={SITE.cvPath} className="btn btn-primary" download data-cursor="PDF" data-umami-event="cv_download">{ABOUT.cta}<IconDownload /></a></div>}
@@ -30,7 +30,7 @@ export default function About() {
         </div>
       </section>
 
-      <section id="timeline" className="section" aria-labelledby="tl-title">
+      <section id="timeline" className="section" aria-labelledby="tl-title" data-ink="clear">
         <div className="wrap grid">
           <h2 id="tl-title" className="split-h">Path so far</h2>
           <div className="split-b">

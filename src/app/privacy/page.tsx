@@ -6,10 +6,10 @@ export const metadata = pageMeta({ title: "Privacy", path: "/privacy", descripti
 export default function Privacy() {
   return (
     <>
-      <section className="page-head" aria-labelledby="pv-h1">
+      <section className="page-head" aria-labelledby="pv-h1" data-ink="cloud">
         <div className="wrap"><p className="eyebrow">Privacy</p><h1 id="pv-h1">Privacy</h1></div>
       </section>
-      <section className="section" aria-label="Details" style={{ paddingTop: 0 }}>
+      <section className="section" aria-label="Details" style={{ paddingTop: 0 }} data-ink="clear">
         <div className="wrap prose">
           <p>This site does not use cookies or advertising trackers.</p>
           <h2>Analytics</h2>

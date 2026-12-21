@@ -1,19 +1,30 @@
 # Changelog
 
-## v0.4.0 (December 2026)
-- **Button lean is back**: buttons and header icons lean up to 6 px toward the cursor and ease back when it leaves. Off with reduced motion.
-- **Designer’s view**: the grid icon stays icon-only; its name, “Designer’s view”, appears as the cursor’s hover label (and is announced to screen readers).
-- **Sound off by default**, choice remembered. Turning it on starts spa-style ambient music generated live in the browser
-  (slow warm pad chords and soft chimes in D major pentatonic, long reverb, no beat), fading in over 3 s; it pauses when the tab is hidden.
-  Interface sounds re-voiced to match: soft chime (hover), wooden tap (click), breath (page change), two-note chime (on/off).
-- **Full width**: layouts now span the screen. Running text keeps a readable line length (~65–75 characters);
-  type, margins and spacing scale up to 2560 px screens, then stop growing. NDA cards show 3 per row from 1280 px.
-- **Copyright year updates itself** in the visitor’s browser (no redeploy needed on 1 January).
-- Logo re-traced from the original logo_CN_2024.png.
+## v0.5 — Ink & glass
+**Ink in water (from preview A3 · Sumi cloud)**
+- Live fluid simulation behind every page: ink sinks slowly and billows, and responds to the cursor and to scrolling.
+- Dark theme: white ink on dark. Light theme: dark ink on white. Cursor and accents stay red.
+- Section rhythm on the homepage: cloud → clear → cloud → deep → clear → deep. "Deep" sections settle into a strong mid-tone (not a theme inversion). Text contrast is held by a maximum ink density per section.
+- Page changes: ink fills the screen, then clears.
+- Reduced motion / no WebGL: still, painted ink with the same rhythm.
 
-## v0.3.0
-- Exact-follow cursor (no spring, no idle drift), cursor visible inside pop-ups.
-- Designer’s view: 4 / 8 / 12-column grid, live specs (type, colour + contrast, component sizes, redlines, breakpoint).
-- Background hum removed; system-cursor and background-motion settings removed (automatic fallbacks kept).
-- Scroll effects: hero layers, metric cards, drifting titles, portrait parallax, “Let’s connect”.
-- Playground: canvas click opens pieces; Canvas / Grid / List switch.
+**Frosted glass**
+- NDA cards, header, pop-ups, About text panel, cursor label and Designer's view labels.
+- Heavy blur, faint warm sand tint, flat (no shadow), 14 px radius, edge highlight that follows the cursor.
+- "Reduce transparency" makes glass solid; high-contrast mode uses system colours.
+
+**Sound**
+- Off by default. When on: slow, spa-like ambient chords (no chimes, no beat).
+- Interface sounds are quieter and play for mouse interactions only (keyboard and touch stay silent). The hover chime is rare: at most once every 9 s, on about half of eligible hovers.
+
+**Fixes and refinements**
+- Buttons lean toward the cursor again (off with reduced motion).
+- Header controls are icons only; the name appears as a cursor hover label ("Designer's view", "Sound on", ...).
+- Full-width layout up to 2560 px screens, with text kept at a readable measure.
+- Copyright year updates itself.
+- Playground viewer always fits the screen (image, title and controls), and the cursor stays above it.
+
+## v0.3 / v0.4
+- Exact-follow cursor (no spring, no idle drift), removed system-cursor and background-motion options.
+- Designer's view: 12 / 8 / 4 columns (desktop / tablet / mobile) with specs.
+- Parallax and scroll reveals. Playground: Canvas / Grid / List control, canvas clicks open the viewer.

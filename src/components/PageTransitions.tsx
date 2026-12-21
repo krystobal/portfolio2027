@@ -5,15 +5,15 @@ import { useEffect, useRef } from "react";
 import { play } from "@/lib/sound";
 
 /**
- * Column-wipe page transition (PRD §7.5): three columns rise, the route changes, they leave.
- * Same-origin, unmodified clicks only. Off with reduced motion. Focus moves to <main> after
- * navigation so keyboard and screen-reader users land at the new content.
+ * Page transition (PRD §7.5). v0.5: ink fills the screen, the route changes, the ink clears.
+ * Without the ink layer it falls back to the three-column wipe. Same-origin, unmodified clicks
+ * only. Off with reduced motion. Focus moves to <main> after navigation.
  */
 export function PageTransitions() {
   const router = useRouter();
   const path = usePathname();
   const cols = useRef<HTMLDivElement>(null);
-  const pending = useRef(false);
+  const pending = useRef<"ink" | "cols" | null>(null);
   const first = useRef(true);
 
   useEffect(() => {
@@ -23,18 +23,22 @@ export function PageTransitions() {
       if (!a || a.target || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname) return; // hash links on the same page
+      if (url.pathname === location.pathname) return;
       if (/\.(pdf|png|jpe?g|svg|zip)$/i.test(url.pathname)) return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault();
-      pending.current = true;
       play("wipe");
+      const go = () => router.push(url.pathname + url.search + url.hash);
+      if (window.__ink) {
+        pending.current = "ink";
+        window.__ink.cover().then(go, go);
+        return;
+      }
+      pending.current = "cols";
       const el = cols.current!;
       el.dataset.run = "";
       const spans = Array.from(el.children) as HTMLElement[];
-      Promise.all(spans.map((s, i) => s.animate([{ transform: "translateY(102%)" }, { transform: "translateY(0)" }], { duration: 380, delay: i * 50, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }).finished))
-        .then(() => router.push(url.pathname + url.search + url.hash))
-        .catch(() => router.push(url.pathname + url.search + url.hash));
+      Promise.all(spans.map((s, i) => s.animate([{ transform: "translateY(102%)" }, { transform: "translateY(0)" }], { duration: 380, delay: i * 50, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }).finished)).then(go, go);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -44,8 +48,10 @@ export function PageTransitions() {
     if (first.current) { first.current = false; return; }
     const main = document.getElementById("main");
     if (!location.hash) { scrollTo(0, 0); main?.focus({ preventScroll: true }); }
-    if (!pending.current) return;
-    pending.current = false;
+    const kind = pending.current;
+    pending.current = null;
+    if (kind === "ink") { window.__ink?.reveal(); return; }
+    if (kind !== "cols") return;
     const el = cols.current!;
     const spans = Array.from(el.children) as HTMLElement[];
     Promise.all(spans.map((s, i) => s.animate([{ transform: "translateY(0)" }, { transform: "translateY(-102%)" }], { duration: 420, delay: 80 + i * 50, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }).finished))

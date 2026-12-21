@@ -20,7 +20,7 @@ const UNIT = 92, GAP = 28, COL_W = 4 * UNIT, COLS = 6, PAD = 120, DRAG_THRESHOLD
  * Playground (PRD §6.4).
  * - Segmented view control: the selected view is always visible.
  * - Canvas: pointer capture only starts after a 6 px drag, so a plain click opens the piece.
- * - Viewer is a native modal dialog; the Signal cursor moves into it (see SignalCursor).
+ * - Viewer is a native modal dialog (frosted glass); the Signal cursor moves into it.
  */
 export function Playground({ items }: { items: PlaygroundItem[] }) {
   const [mode, setMode] = useState<Mode>("canvas");
@@ -28,7 +28,6 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
   const viewer = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
-  // Touch screens start in Grid: a full-height drag surface would trap page scrolling.
   useEffect(() => { if (!matchMedia("(pointer: fine)").matches) setMode("grid"); }, []);
 
   const show = useCallback((i: number, from?: HTMLElement | null) => {
@@ -50,7 +49,6 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
     if (i === null) return i;
     const n = (i + dir + items.length) % items.length;
     announce(`${items[n].title}, ${n + 1} of ${items.length}`);
-    play("hover");
     return n;
   });
 
@@ -103,7 +101,7 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
         </ol>
       )}
 
-      <dialog ref={viewer} className="viewer" aria-labelledby="pg-v-title"
+      <dialog ref={viewer} className="viewer glass glass-strong" aria-labelledby="pg-v-title"
         onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); step(1); } if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } }}
         onClick={(e) => { if (e.target === e.currentTarget) viewer.current?.close(); }}>
         {item && (
@@ -140,7 +138,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
   const plane = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0 });
 
-  // Masonry layout on a large plane, offset per column so it reads as a scattered wall.
   const layout = useMemo(() => {
     const heights = Array.from({ length: COLS }, (_, c) => PAD + [0, 140, 60, 200, 30, 120][c]);
     const tiles = items.map((it) => {
@@ -157,7 +154,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
   const apply = useCallback(() => {
     const b = box.current, p = plane.current;
     if (!b || !p) return;
-    // On screens wider than the plane, centre it instead of pinning it left.
     const minX = Math.min(0, b.clientWidth - layout.W), maxX = Math.max(0, (b.clientWidth - layout.W) / 2);
     const minY = Math.min(0, b.clientHeight - layout.H), maxY = Math.max(0, (b.clientHeight - layout.H) / 2);
     pos.current.x = minX === 0 ? maxX : Math.max(minX, Math.min(0, pos.current.x));
@@ -179,7 +175,7 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
       if (!down || e.pointerId !== id) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (!dragging) {
-        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return; // still a click
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
         dragging = true;
         b.setPointerCapture(id);
         b.dataset.dragging = "";
@@ -204,7 +200,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
       pos.current.x -= e.deltaX + (e.shiftKey ? e.deltaY : 0);
       if (!e.shiftKey) pos.current.y -= e.deltaY;
       apply();
-      // At the edge of the canvas, let the page scroll on.
       if (pos.current.x !== before.x || pos.current.y !== before.y) e.preventDefault();
     };
     const onResize = () => apply();
@@ -233,11 +228,9 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
     apply();
   };
 
-  // Keep a keyboard-focused tile in view.
   const onFocus = (e: React.FocusEvent) => {
     const t = e.target as HTMLElement;
-    // Keyboard only: panning on a mouse click would move the tile out from under the pointer
-    // between mousedown and mouseup, and the click would never reach it.
+    // Keyboard only: panning on a mouse click would move the tile out from under the pointer.
     if (!t.classList.contains("pg-tile") || !box.current || !t.matches(":focus-visible")) return;
     const i = Number(t.dataset.i), r = layout.tiles[i], b = box.current;
     pos.current.x = -(r.x + r.w / 2 - b.clientWidth / 2);

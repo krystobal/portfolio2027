@@ -9,13 +9,13 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 export default function Archive() {
   return (
     <>
-      <section className="page-head" aria-labelledby="ar-h1">
+      <section className="page-head" aria-labelledby="ar-h1" data-ink="cloud">
         <div className="wrap">
           <p className="eyebrow">Archive</p>
           <h1 id="ar-h1">Earlier projects</h1>
         </div>
       </section>
-      <section className="section" aria-label="Projects" style={{ paddingTop: 0 }}>
+      <section className="section" aria-label="Projects" style={{ paddingTop: 0 }} data-ink="clear">
         <div className="wrap archive-list">
           {ARCHIVE.map((a) => {
             const src = `/images/archive/${slug(a.name)}.jpg`;

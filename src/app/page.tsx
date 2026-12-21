@@ -9,13 +9,14 @@ import Link from "next/link";
 
 export const metadata = pageMeta({ path: "/" });
 
+/** Ink rhythm (v0.5): cloud → clear → cloud → deep → clear → deep (contact, in the layout). */
 export default function Home() {
   const cv = hasAsset(SITE.cvPath);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
 
-      <section className="section hero" aria-labelledby="hero-title" data-why={WHY.hero}>
+      <section className="section hero" aria-labelledby="hero-title" data-why={WHY.hero} data-ink="cloud">
         <div className="wrap grid">
           <h1 id="hero-title">
             <span className="h1a">{HERO.h1a}</span>
@@ -32,7 +33,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="work" className="section" aria-labelledby="work-title" data-why={WHY.work} tabIndex={-1}>
+      <section id="work" className="section" aria-labelledby="work-title" data-why={WHY.work} data-ink="clear" tabIndex={-1}>
         <div className="wrap">
           <header className="sec-head">
             <h2 id="work-title">{WORK.h2}</h2>
@@ -48,7 +49,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services}>
+      <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services} data-ink="cloud">
         <div className="wrap">
           <header className="sec-head">
             <h2 id="services-title">{SERVICES.h2}</h2>
@@ -66,10 +67,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about}>
+      <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about} data-ink="deep">
         <div className="wrap grid about-teaser">
           <Portrait />
-          <div className="about-copy">
+          <div className="about-copy glass">
             <h2 id="about-title">{ABOUT.h2}</h2>
             <p className="rv">{ABOUT.p1}</p>
             <p className="rv">{ABOUT.p2}</p>
@@ -82,7 +83,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="brands" className="section" aria-labelledby="brands-title" data-why={WHY.brands}>
+      <section id="brands" className="section" aria-labelledby="brands-title" data-why={WHY.brands} data-ink="clear">
         <div className="wrap">
           <header className="sec-head"><h2 id="brands-title">{BRANDS.h2}</h2></header>
           <ul role="list" className="brands rv-stagger">

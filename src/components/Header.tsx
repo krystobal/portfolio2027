@@ -20,6 +20,7 @@ const NAV = [
 /**
  * Header with three tools: sound & music, theme, Designer’s view (PRD §5.2, §7.7).
  * Icons only; each tool’s name appears as the cursor’s hover label (and is its accessible name).
+ * v0.5: frosted glass bar.
  */
 export function Header() {
   const path = usePathname();
@@ -61,7 +62,7 @@ export function Header() {
   );
 
   return (
-    <header className="site-header" data-scrolled={scrolled ? "" : undefined}>
+    <header className="site-header glass" data-scrolled={scrolled ? "" : undefined}>
       <span id="dv-desc" className="sr-only">Shows the layout grid and design specs</span>
       <div className="wrap header-in">
         <Link href="/" className="brand" aria-label={`${SITE.name}, home`} data-cursor="Home">
@@ -84,7 +85,7 @@ export function Header() {
         </div>
       </div>
 
-      <dialog ref={menu} className="menu-dialog" aria-label="Menu">
+      <dialog ref={menu} className="menu-dialog glass glass-strong" aria-label="Menu">
         <div className="menu-in">
           <div className="menu-top">
             <Link href="/" className="brand" aria-label={`${SITE.name}, home`}><Logo /></Link>

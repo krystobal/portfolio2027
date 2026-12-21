@@ -1,32 +1,45 @@
 /**
- * Sound (PRD §7.10), v0.4: spa ambience.
+ * Sound (PRD §7.10).
  * - OFF by default. The visitor’s choice is remembered (localStorage “cn-sound”).
  * - Music: generated live in the browser (no audio files, royalty-free): slow, warm pad chords
- *   and occasional soft chimes in D major pentatonic, through a long, airy reverb. No beat.
+ *   in D major through a long, airy reverb. No beat. v0.5: no chimes in the music.
  *   Fades in over 3 s, fades out when switched off, pauses while the tab is hidden.
- * - Interaction cues re-voiced to match: soft chime (hover), wooden tap (click), breath (page wipe),
- *   two-note chime (sound on / off).
+ * - Interaction cues (mouse only): wooden tap (click), breath (page change), soft two-note chime
+ *   (sound on / off). The hover chime is very quiet and rare. Keyboard and touch stay silent.
  * Browsers only allow audio after a click or key press; if sound was left on, the music
  * starts at the visitor’s first interaction. Sound never carries information alone.
  */
 export type Cue = "hover" | "press" | "wipe" | "on" | "off";
 const KEY = "cn-sound";
+const HOVER_GAP_MS = 9000;   // v0.5b: hover chime at most once every 9 s…
+const HOVER_CHANCE = 0.45;   // …and only on about half of eligible hovers
+
+/* Mouse-only cues (v0.5b): every interface sound requires the last input to be a mouse
+   (or pen). Keyboard and touch interactions stay silent. Music is unaffected. */
+let lastInput: "mouse" | "key" | "touch" = "key";
+if (typeof window !== "undefined") {
+  const opt = { capture: true, passive: true } as const;
+  window.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") lastInput = "mouse"; }, opt);
+  window.addEventListener("pointerdown", (e) => { lastInput = e.pointerType === "touch" ? "touch" : "mouse"; }, opt);
+  window.addEventListener("keydown", () => { lastInput = "key"; }, opt);
+}
+export const mouseDriven = () => lastInput === "mouse";
 
 let ctx: AudioContext | null = null;
-let out: GainNode | null = null;     // everything
-let musicBus: GainNode | null = null; // music only (fades)
+let out: GainNode | null = null;
+let musicBus: GainNode | null = null;
 let fxBus: GainNode | null = null;
 let verb: ConvolverNode | null = null;
 let activated = false;
 let musicOn = false;
-let chordTimer = 0, chimeTimer = 0;
+let chordTimer = 0;
+let lastHover = -Infinity;
 let voices: { stop: (t: number) => void }[] = [];
 let chordIx = 0;
 
 const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
-// D major pentatonic colours: Dmaj9, Bm11, Gmaj9, Aadd9 (voiced low and open)
+// D major colours: Dmaj9, Bm11, Gmaj9, Aadd9 (voiced low and open)
 const CHORDS = [[50, 57, 61, 64, 66], [47, 54, 61, 62, 66], [43, 50, 57, 59, 66], [45, 52, 59, 61, 64]];
-const CHIMES = [74, 76, 78, 81, 83, 86];
 
 export const soundEnabled = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
 const hasActivation = () =>
@@ -51,7 +64,7 @@ function ensure() {
   const comp = ctx.createDynamicsCompressor();
   out.connect(comp).connect(ctx.destination);
   verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 5, 3);
-  const wet = ctx.createGain(); wet.gain.value = 0.55;
+  const wet = ctx.createGain(); wet.gain.value = 0.5;
   verb.connect(wet).connect(out);
   musicBus = ctx.createGain(); musicBus.gain.value = 0.0001;
   musicBus.connect(out); musicBus.connect(verb);
@@ -85,11 +98,13 @@ function padChord(notes: number[]) {
   };
 }
 
-function chime(note: number, level: number, bus: AudioNode, len = 4) {
+/** A soft bell: fundamental plus two inharmonic partials. */
+function chime(note: number, level: number, len: number, wet = 0.6) {
   const c = ctx!, t = c.currentTime;
-  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-  g.connect(bus); g.connect(verb!);
-  for (const [ratio, amp] of [[1, 1], [2.76, 0.28], [5.4, 0.08]]) {
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  g.connect(fxBus!);
+  const send = c.createGain(); send.gain.value = wet; g.connect(send).connect(verb!);
+  for (const [ratio, amp] of [[1, 1], [2.76, 0.2], [5.4, 0.05]]) {
     const o = c.createOscillator(); o.type = "sine"; o.frequency.value = midi(note) * ratio;
     const a = c.createGain(); a.gain.value = amp; o.connect(a).connect(g); o.start(t); o.stop(t + len + 0.1);
   }
@@ -102,11 +117,6 @@ function nextChord() {
   voices = [padChord(CHORDS[chordIx++ % CHORDS.length])];
   chordTimer = window.setTimeout(nextChord, 11000);
 }
-function nextChime() {
-  if (!ctx || !musicOn) return;
-  chime(CHIMES[Math.floor(Math.random() * CHIMES.length)], 0.018, musicBus!, 5);
-  chimeTimer = window.setTimeout(nextChime, 3500 + Math.random() * 5500);
-}
 
 function startMusic() {
   const c = ensure(); if (!c || musicOn || document.hidden) return;
@@ -117,12 +127,11 @@ function startMusic() {
   musicBus!.gain.setValueAtTime(Math.max(musicBus!.gain.value, 0.0001), t);
   musicBus!.gain.exponentialRampToValueAtTime(1, t + 3);
   nextChord();
-  chimeTimer = window.setTimeout(nextChime, 2500);
 }
 function stopMusic(fade = 3) {
   if (!ctx || !musicOn) return;
   musicOn = false;
-  clearTimeout(chordTimer); clearTimeout(chimeTimer);
+  clearTimeout(chordTimer);
   const t = ctx.currentTime;
   musicBus!.gain.cancelScheduledValues(t);
   musicBus!.gain.setValueAtTime(Math.max(musicBus!.gain.value, 0.0001), t);
@@ -134,23 +143,30 @@ function stopMusic(fade = 3) {
 /* ---------------------------------------------------------------- cues ---- */
 export function play(cue: Cue, force = false) {
   if (!force && !soundEnabled()) return;
+  if (!mouseDriven()) return; // mouse interactions only
+  if (cue === "hover") {
+    const now = performance.now();
+    if (now - lastHover < HOVER_GAP_MS) return;
+    lastHover = now; // the gap restarts even when the dice say no, keeping chimes sparse
+    if (Math.random() > HOVER_CHANCE) return;
+  }
   const c = ensure(); if (!c || !fxBus) return;
   if (c.state === "suspended") c.resume();
   const t = c.currentTime;
-  if (cue === "hover") { chime([81, 83, 86][Math.floor(Math.random() * 3)], 0.012, fxBus, 1.2); return; }
-  if (cue === "on") { chime(74, 0.03, fxBus, 2); setTimeout(() => chime(81, 0.026, fxBus!, 2.5), 140); return; }
-  if (cue === "off") { chime(81, 0.026, fxBus, 2); setTimeout(() => chime(74, 0.024, fxBus!, 2.5), 140); return; }
+  if (cue === "hover") { chime([74, 78, 81][Math.floor(Math.random() * 3)], 0.0035, 0.8, 0.3); return; }
+  if (cue === "on") { chime(74, 0.008, 1.4, 0.4); setTimeout(() => chime(81, 0.0065, 1.6, 0.4), 160); return; }
+  if (cue === "off") { chime(81, 0.0065, 1.4, 0.4); setTimeout(() => chime(74, 0.006, 1.6, 0.4), 160); return; }
   if (cue === "press") {
     // wooden tap: a quick pitch-dropping body plus a tiny filtered click
     const o = c.createOscillator(), g = c.createGain();
     o.type = "sine"; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(190, t + 0.05);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     o.connect(g).connect(fxBus); o.start(t); o.stop(t + 0.18);
-    noise(t, 0.03, 2400, 3, 0.02, 0.002);
+    noise(t, 0.03, 2400, 3, 0.009, 0.002);
     return;
   }
   // wipe: a soft breath sweeping upward
-  noise(t, 0.7, 500, 0.8, 0.02, 0.25, 1600);
+  noise(t, 0.7, 500, 0.8, 0.01, 0.25, 1600);
 }
 
 function noise(t: number, dur: number, freq: number, q: number, level: number, attack: number, freqTo?: number) {
