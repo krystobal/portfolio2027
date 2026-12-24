@@ -1,4 +1,4 @@
-# christophenguyen.com — v0.6
+# christophenguyen.com — v0.7
 
 Custom Next.js portfolio, hosted on Vercel. Every change is made **in the browser on GitHub**:
 GitHub saves it, Vercel rebuilds automatically, and the site updates 1–2 minutes later.
@@ -92,11 +92,13 @@ File: `src/content/site.ts`, list `NDA_CASES`. Cases appear in the order of the 
 ## 6. Design and motion settings
 
 - Design system (colours, grid, glass): `src/app/globals.css`
-- v0.6 additions (headline motion, warmth, sheets, socials): `src/app/v06.css`
+- v0.6–v0.7 additions (headline motion, warmth, deep tone, sheets, socials): `src/app/v06.css`
 - Ink engine: `src/lib/ink.ts` — settings at the top (`CFG`, `RED` for the rare red drop, `RED_CAP` for its strength)
-- Ink level per section: `data-ink="clear | cloud | deep"` on each section
-- Overlapping sections: the `data-sheet` attribute on Work and About (`src/app/page.tsx`) and on Let's connect (`src/components/Contact.tsx`).
-  **To switch the effect off**, delete `data-sheet` from those three places — everything else keeps working.
+- Ink level per section: `data-ink="clear | cloud | deep"` on each section.
+  The deep mid-tone is painted by the section itself (`v06.css`, “deep tone”), so it always sits flush with its border.
+- Overlapping sections: the `data-sheet` attribute.
+  Homepage (`src/app/page.tsx`): on Work and About. About page (`src/app/about/page.tsx`): on the story and “Path so far” sections. Every page: on Let's connect (`src/components/Contact.tsx`).
+  A sheet slides over the section just before it. **To switch the effect off**, delete `data-sheet` from those places — everything else keeps working.
 
 ## 7. Installing a new version I send you
 

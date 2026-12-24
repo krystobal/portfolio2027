@@ -13,7 +13,7 @@ export const metadata = pageMeta({ path: "/" });
 
 /**
  * Ink rhythm: cloud → clear → cloud → deep → clear → deep (contact, in the layout).
- * v0.6 sheets (data-sheet): Work slides over the hero, About over Services, Let’s connect over Brands.
+ * Sheets (data-sheet): Work slides over the hero, About over Services, Let’s connect over Brands.
  */
 export default function Home() {
   const cv = hasAsset(SITE.cvPath);
@@ -25,8 +25,8 @@ export default function Home() {
       <section className="section hero" aria-labelledby="hero-title" data-why={WHY.hero} data-ink="cloud">
         <div className="wrap grid">
           <h1 id="hero-title">
-            <span className="h1a"><Settle text={HERO.h1a} variant="ink" /></span>
-            <span className="h1b"><Settle text={HERO.h1b} /></span>
+            <span className="h1a"><Settle text={HERO.h1a} /></span>
+            <span className="h1b"><Settle text={HERO.h1b} start={HERO.h1a.split(" ").length} /></span>
           </h1>
           <div className="hero-copy">
             <p className="lede">{HERO.lede}</p>

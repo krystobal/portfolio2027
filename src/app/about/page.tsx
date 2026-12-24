@@ -3,15 +3,22 @@ import { TIMELINE } from "@/content/playground";
 import { Portrait } from "@/components/Portrait";
 import { IconDownload } from "@/components/Icons";
 import { Settle } from "@/components/Settle";
+import { Sheets } from "@/components/Sheets";
 import { hasAsset } from "@/lib/assets";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "About", path: "/about", description: ABOUT.p1 });
 
+/**
+ * Ink rhythm: cloud → deep → clear → deep (contact, in the layout).
+ * Sheets (data-sheet): the story slides over the intro, Path so far over the story,
+ * and Let’s connect over Path so far.
+ */
 export default function About() {
   const cv = hasAsset(SITE.cvPath);
   return (
     <>
+      <Sheets />
       <section className="page-head" aria-labelledby="about-h1" data-ink="cloud">
         <div className="wrap">
           <p className="eyebrow">About</p>
@@ -20,7 +27,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section" aria-label="Portrait and story" data-ink="deep">
+      <section className="section" aria-label="Portrait and story" data-ink="deep" data-sheet>
         <div className="wrap grid about-teaser">
           <Portrait priority />
           <div className="about-copy glass">
@@ -31,7 +38,7 @@ export default function About() {
         </div>
       </section>
 
-      <section id="timeline" className="section" aria-labelledby="tl-title" data-ink="clear">
+      <section id="timeline" className="section" aria-labelledby="tl-title" data-ink="clear" data-sheet>
         <div className="wrap grid">
           <h2 id="tl-title" className="split-h"><Settle text="Path so far" /></h2>
           <div className="split-b">

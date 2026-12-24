@@ -2,11 +2,13 @@
 import { useEffect } from "react";
 
 /**
- * v0.6 overlapping sections (“sheets”). A section marked data-sheet slides up over the section
+ * Overlapping sections (“sheets”). A section marked data-sheet slides up over the section
  * just before it, which stays pinned, recedes slightly (3 %) and fades toward the background.
  * The pinned section is cut off exactly at the sheet’s top edge, so the sheet shows its own ink.
+ * A section can be both: a sheet over the previous one, then pinned under the next (About page).
  *
- * Homepage pairs: Work over the hero, About over Services, Let’s connect over Brands.
+ * Homepage: Work over the hero, About over Services, Let’s connect over Brands.
+ * About page: story over the intro, Path so far over the story, Let’s connect over Path so far.
  * Off with reduced motion (normal scrolling). Cost per frame: a few rect reads and one
  * clip-path per pair, only while a pair is on screen.
  */

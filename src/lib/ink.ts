@@ -1,6 +1,6 @@
 // @ts-nocheck — WebGL plumbing; kept untyped on purpose for size. Public API is typed in InkField.tsx.
 /**
- * Ink-in-water engine (v0.6), from preview “A3 · Sumi cloud”.
+ * Ink-in-water engine (v0.7), from preview “A3 · Sumi cloud”.
  * Stable-fluids simulation (WebGL2): ink is denser than water, so it sinks and billows.
  *
  * Rhythm: every [data-ink] section sets how much ink may show behind it:
@@ -10,10 +10,14 @@
  *
  * v0.6
  * - Section edges are crisp (no more blurred band between light and dark sections).
- * - [data-sheet] sections are sheets that slide over the previous section (components/Sheets.tsx):
- *   they arrive fully toned and their top corners are rounded (SHEET_RADIUS, matches --r-m).
+ * - [data-sheet] sections slide over the previous section (components/Sheets.tsx).
  * - Warmth: a rare red drop (signal colour), on some clicks and very occasionally on its own.
  *   Dye channels: x = ink, y = red. Red is capped low (RED_CAP) so text contrast is unaffected.
+ * v0.7
+ * - Deep sections paint their mid-tone themselves, in CSS (v06.css), so the tone moves with the
+ *   page and sits exactly flush with the section’s border and rounded corners (a canvas redraw
+ *   always trails the scroll by a frame). Here they only receive drifting ink, at the “clear”
+ *   cap, so tone + ink never exceed the old deep maximum (28 %).
  */
 export const LEVELS = { clear: 0.08, cloud: 0.26, deep: 0.28 } as const;
 const DEFAULT_CAP = 0.08;
@@ -141,16 +145,18 @@ void main(){
   const poured = new WeakSet();
   function readSections() {
     N = 0; const vh = innerHeight; centreLevel = "clear";
+    const sheetsOn = document.documentElement.classList.contains("sheets-on");
     for (const el of document.querySelectorAll("[data-ink]")) {
       const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh || r.height === 0) continue;
       if (el.dataset.hidden === "") continue;                      // fully covered by a sheet
-      const lvl = el.getAttribute("data-ink"); const cap = LEVELS[lvl] ?? DEFAULT_CAP;
-      const sheet = el.hasAttribute("data-sheet") && document.documentElement.classList.contains("sheets-on");
+      const lvl = el.getAttribute("data-ink"); let cap = LEVELS[lvl] ?? DEFAULT_CAP;
+      const sheet = sheetsOn && el.hasAttribute("data-sheet");
       if (r.top <= vh / 2 && r.bottom >= vh / 2) centreLevel = lvl;
-      let deep = 0;
+      const deep = 0;
       if (lvl === "deep") {
-        deep = sheet ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55)));   // sheets arrive fully toned
-        if (deep > 0.15 && !poured.has(el)) { poured.add(el); const n = 3 + Math.floor(Math.random() * 2), top = Math.max(8, r.top + 10); for (let i = 0; i < n; i++) setTimeout(() => drop(innerWidth * (0.08 + (i + Math.random() * 0.8) / n * 0.84), top + Math.random() * 40, Math.random() > 0.35), i * (280 + Math.random() * 500)); }
+        const arrive = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55)));
+        cap = LEVELS.clear;                                        // the tone is painted by the section itself (CSS)
+        if (arrive > 0.15 && !poured.has(el)) { poured.add(el); const n = 3 + Math.floor(Math.random() * 2), top = Math.max(8, r.top + 10); for (let i = 0; i < n; i++) setTimeout(() => drop(innerWidth * (0.08 + (i + Math.random() * 0.8) / n * 0.84), top + Math.random() * 40, Math.random() > 0.35), i * (280 + Math.random() * 500)); }
       }
       if (N < 8) { S.set([r.top * ratio, r.bottom * ratio, cap, deep], N * 4); RAD[N] = sheet ? SHEET_RADIUS * ratio : 0; N++; }
     }

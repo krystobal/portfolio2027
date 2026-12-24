@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v0.6 — headline motion, warmth, overlapping sheets, social links.
+   v0.6–v0.7 — headline motion, warmth, overlapping sheets, social links.
    Loaded after globals.css (imported by components/Contact.tsx, which is on every page).
    These rules are intentionally outside @layer so they take precedence over globals.css.
    ========================================================================== */
@@ -28,23 +28,8 @@
 }
 .settle .stop { color: var(--signal); }
 
-/* Ink fill (hero H1 only): a fine outline fills with ink from the top. */
-.ink-fill {
-  color: transparent;
-  -webkit-text-stroke: max(1px, .012em) var(--fg);
-  background-image: linear-gradient(to bottom, var(--fg) 47%, transparent 53%);
-  background-size: 100% 220%; background-repeat: no-repeat; background-position: 0 0;
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  padding-bottom: .08em;
-  animation: inkfill 2.1s cubic-bezier(.45, .05, .2, 1) .15s both paused;
-}
-.ink-fill[data-in] { animation-play-state: running; }
-@keyframes inkfill { from { background-position: 0 100%; } }
-
 @media (prefers-reduced-motion: reduce), (scripting: none) {
-  .settle .sw, .ink-fill { animation: none !important; }
-  .settle .sw { -webkit-mask-image: none; mask-image: none; }
+  .settle .sw { animation: none !important; -webkit-mask-image: none; mask-image: none; }
 }
 
 /* ------------------------------------------------------------- warmth -- */
@@ -84,15 +69,22 @@
 /* timeline: dates in red */
 .timeline .place .period { color: var(--signal-ink); }
 
+/* --------------------------------------------------------- deep tone -- */
+/* v0.7: deep sections paint their own strong mid-tone (22 % ink over the page), so it moves with
+   the section and sits flush with its border and rounded corners. The live ink drifts behind it,
+   capped so tone + ink stay ≤ 28 % (src/lib/ink.ts). Without live ink, globals.css applies. */
+html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
+
 /* -------------------------------------------------------------- sheets -- */
-/* Set up by components/Sheets.tsx (homepage). The pinned section is clipped at the sheet’s top edge. */
+/* Set up by components/Sheets.tsx (homepage and About). The pinned section is clipped at the sheet’s top edge. */
 @media (prefers-reduced-motion: no-preference) {
-  /* own compositor layers (cheap to move, clip and fade); nothing painted once fully covered */
+  html.sheets-on [data-sheet] { position: relative; z-index: 1; border-top: 1px solid color-mix(in oklab, var(--fg) 24%, transparent); border-radius: var(--r-m) var(--r-m) 0 0; }
+  /* own compositor layers (cheap to move, clip and fade); nothing painted once fully covered.
+     Declared after [data-sheet]: a section can be a sheet and then pinned under the next one. */
   html.sheets-on [data-covered] { position: sticky; top: var(--stick, 0px); z-index: 0; transform-origin: 50% 0; will-change: transform; contain: paint; }
   html.sheets-on [data-covered][data-hidden] { visibility: hidden; }
-  html.sheets-on [data-covered]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--bg); opacity: calc(var(--cov, 0) * .55); will-change: opacity; }
-  html.sheets-on [data-sheet] { position: relative; z-index: 1; border-top: 1px solid color-mix(in oklab, var(--fg) 24%, transparent); border-radius: var(--r-m) var(--r-m) 0 0; }
-  /* without the live ink (no WebGL), sheets carry their tone themselves */
+  html.sheets-on [data-covered]::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--bg); opacity: calc(var(--cov, 0) * .55); will-change: opacity; }
+  /* without the live ink (no WebGL), clear sheets carry their tone themselves */
   html.sheets-on:not(.ink-live) [data-sheet][data-ink="clear"] { background-color: var(--bg); }
 }
 
@@ -108,14 +100,13 @@
 .socials a:hover { border-color: var(--signal); }
 .socials a:hover svg { color: var(--signal); }
 .socials-lg { margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
-.site-footer .socials-foot { display: grid; gap: .35rem; margin-top: .35rem; }
+.site-footer .socials-foot { display: grid; gap: .35rem; margin-top: 0; }
 .site-footer .socials-foot a { border: 0; padding: .2rem 0; min-height: 0; font-weight: 400; font-size: inherit; gap: .5rem; }
 .site-footer .socials-foot a span { background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0 1.5px no-repeat; transition: background-size .35s cubic-bezier(.2, .9, .3, 1); }
 .site-footer .socials-foot a:hover span { background-size: 100% 1.5px; }
 .site-footer .socials-foot svg { width: 16px; height: 16px; }
 
 @media (forced-colors: active) {
-  .ink-fill { color: CanvasText; -webkit-text-stroke: 0; background: none; }
   .eyebrow::before, .service h3::before { background: CanvasText; }
   .socials a { border-color: CanvasText; }
 }

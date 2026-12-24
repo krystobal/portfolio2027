@@ -19,9 +19,6 @@ export function Footer() {
           </div>
           <div>
             <h2>Find me</h2>
-            <ul role="list">
-              <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-            </ul>
             <SocialLinks className="socials socials-foot" />
           </div>
           <div>
