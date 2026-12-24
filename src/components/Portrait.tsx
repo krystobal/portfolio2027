@@ -15,7 +15,6 @@ export function Portrait({ priority = false }: { priority?: boolean }) {
         )}
         <div className="reveal-cols" aria-hidden="true"><span /><span /><span /></div>
       </div>
-      <figcaption>{ABOUT.portraitCredit}</figcaption>
     </figure>
   );
 }

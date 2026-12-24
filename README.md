@@ -1,4 +1,4 @@
-# christophenguyen.com — v0.7
+# christophenguyen.com — v0.8
 
 Custom Next.js portfolio, hosted on Vercel. Every change is made **in the browser on GitHub**:
 GitHub saves it, Vercel rebuilds automatically, and the site updates 1–2 minutes later.
@@ -57,7 +57,8 @@ File: `src/content/site.ts`, list `NDA_CASES`. Cases appear in the order of the 
 
 ## 4. Adding Playground pieces
 
-1. Upload the images to `public/playground/` (see §2).
+1. Upload the images to `public/playground/` (see §2). **JPG, PNG, WebP or GIF.**
+   iPhone HEIC and AVIF files aren't measured automatically — export those as JPG.
 2. Open `src/content/playground.ts`. Inside `REAL_PIECES` there is a commented example. Copy it, remove the `//` at the start of each line, and fill it in:
 
 ```ts
@@ -68,13 +69,17 @@ File: `src/content/site.ts`, list `NDA_CASES`. Cases appear in the order of the 
     caption: "Old Port at dawn, Fujifilm X100V.",
     src: "/playground/montreal-fog.jpg", // the uploaded file, without “public”
     alt: "The Old Port of Montreal disappearing into morning fog",
-    w: 3, h: 4,                          // tile size on the Canvas view: 3×4 portrait, 4×3 landscape, 2×2 small
     hue: 20,
     placeholder: false,
   },
 ```
 
 3. Commit. As soon as one real piece exists, all placeholders disappear. Aim for 12–20 pieces.
+
+**Sizes are automatic.** When the site builds, it reads each image's real width and height (camera rotation
+included), and every view follows those proportions, uncropped: the Canvas tiles, the Grid (masonry) and the
+enlarged viewer. Portrait, landscape, square and panoramas all work. You don't need to type any size.
+To force a different shape, add `w: 3, h: 4,` (any ratio) to the piece.
 
 `alt` describes the image for people who can't see it: say what's in the picture, in one sentence.
 
@@ -92,10 +97,12 @@ File: `src/content/site.ts`, list `NDA_CASES`. Cases appear in the order of the 
 ## 6. Design and motion settings
 
 - Design system (colours, grid, glass): `src/app/globals.css`
-- v0.6–v0.7 additions (headline motion, warmth, deep tone, sheets, socials): `src/app/v06.css`
+- v0.6+ additions (headline motion, warmth, deep tone, sheets, timeline line, Playground proportions, socials): `src/app/v06.css`
 - Ink engine: `src/lib/ink.ts` — settings at the top (`CFG`, `RED` for the rare red drop, `RED_CAP` for its strength)
 - Ink level per section: `data-ink="clear | cloud | deep"` on each section.
   The deep mid-tone is painted by the section itself (`v06.css`, “deep tone”), so it always sits flush with its border.
+- “Path so far” line: `src/components/PathProgress.tsx`. It runs from the first bullet to the last, starts filling when
+  the first bullet passes 70 % of the screen, and is complete before “Let's connect” slides over the timeline.
 - Overlapping sections: the `data-sheet` attribute.
   Homepage (`src/app/page.tsx`): on Work and About. About page (`src/app/about/page.tsx`): on the story and “Path so far” sections. Every page: on Let's connect (`src/components/Contact.tsx`).
   A sheet slides over the section just before it. **To switch the effect off**, delete `data-sheet` from those places — everything else keeps working.

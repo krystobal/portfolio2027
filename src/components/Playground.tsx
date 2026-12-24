@@ -1,8 +1,7 @@
 "use client";
-
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PlaygroundItem } from "@/content/playground";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ratioOf, type PlaygroundItem } from "@/content/playground";
 import { IconArrow, IconClose } from "./Icons";
 import { play } from "@/lib/sound";
 import { announce } from "@/lib/announce";
@@ -15,11 +14,18 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "list", label: "List" },
 ];
 const UNIT = 92, GAP = 28, COL_W = 4 * UNIT, COLS = 6, PAD = 120, DRAG_THRESHOLD = 6;
+/** Canvas: every tile gets about the same visual weight (area), in its own proportions. */
+const TILE_AREA = 3 * UNIT * 3.6 * UNIT, TILE_MAX_H = 5.4 * UNIT;
+/** Grid: masonry columns at least this wide. */
+const GRID_MIN_COL = 256;
 
 /**
  * Playground (PRD §6.4).
  * - Segmented view control: the selected view is always visible.
+ * - Every view follows each piece’s real proportions (read from the image at build time,
+ *   see src/app/playground/page.tsx). Nothing is cropped except the small Canvas/Grid captions.
  * - Canvas: pointer capture only starts after a 6 px drag, so a plain click opens the piece.
+ * - Grid: masonry, filled left to right so the reading and Tab order follow the list order.
  * - Viewer is a native modal dialog (frosted glass); the Signal cursor moves into it.
  */
 export function Playground({ items }: { items: PlaygroundItem[] }) {
@@ -53,6 +59,7 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
   });
 
   const item = open !== null ? items[open] : null;
+  const ar = item ? ratioOf(item) : 1.6;
 
   return (
     <div className="pg">
@@ -73,20 +80,7 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
       </div>
 
       {mode === "canvas" && <Canvas items={items} onOpen={show} />}
-
-      {mode === "grid" && (
-        <ul role="list" className="pg-grid">
-          {items.map((it, i) => (
-            <li key={it.id}>
-              <button type="button" className="pg-tile" style={{ ["--hue" as string]: it.hue }} onClick={(e) => show(i, e.currentTarget)} data-cursor="View">
-                <Media it={it} sizes="(max-width: 640px) 100vw, 25vw" />
-                <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
+      {mode === "grid" && <Masonry items={items} onOpen={show} />}
       {mode === "list" && (
         <ol role="list" className="pg-list">
           {items.map((it, i) => (
@@ -106,7 +100,8 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
         onClick={(e) => { if (e.target === e.currentTarget) viewer.current?.close(); }}>
         {item && (
           <div className="viewer-in">
-            <div className="viewer-media" style={{ ["--hue" as string]: item.hue }}>
+            {/* the frame takes the piece’s own proportions, so the whole image shows, uncropped */}
+            <div className="viewer-media" style={{ ["--hue" as string]: item.hue, ["--ar" as string]: ar }}>
               <Media it={item} sizes="(max-width: 1280px) 100vw, 80rem" big />
             </div>
             <div className="viewer-bar">
@@ -128,8 +123,53 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
 }
 
 function Media({ it, sizes, big = false }: { it: PlaygroundItem; sizes: string; big?: boolean }) {
-  if (it.src && !it.placeholder) return <Image src={it.src} alt={it.alt ?? ""} fill sizes={sizes} style={{ objectFit: big ? "contain" : "cover" }} />;
+  // Frames always match the image’s proportions, so “contain” never letterboxes and never crops.
+  if (it.src && !it.placeholder) return <Image src={it.src} alt={it.alt ?? ""} fill sizes={sizes} style={{ objectFit: "contain" }} />;
   return <span className="ph" style={{ ["--hue" as string]: it.hue }} role={big ? "img" : undefined} aria-label={big ? `${it.title} (placeholder)` : undefined}>{big ? "Placeholder · replace with the real piece" : ""}</span>;
+}
+
+/* -------------------------------------------------------------- grid --- */
+function Masonry({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number, from: HTMLElement) => void }) {
+  const box = useRef<HTMLUListElement>(null);
+  const [{ width, gap }, setBox] = useState({ width: 0, gap: 24 });
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const measure = () => setBox({ width: el.clientWidth, gap: parseFloat(getComputedStyle(el).columnGap) || 24 });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const layout = useMemo(() => {
+    if (!width) return null;
+    const cols = Math.max(1, Math.floor((width + gap) / (GRID_MIN_COL + gap)));
+    const colW = (width - gap * (cols - 1)) / cols;
+    const heights = new Array(cols).fill(0);
+    const tiles = items.map((it) => {
+      const c = heights.indexOf(Math.min(...heights));                 // next item goes in the shortest column
+      const h = colW / ratioOf(it);
+      const r = { x: c * (colW + gap), y: heights[c], w: colW, h };
+      heights[c] += h + gap;
+      return r;
+    });
+    return { tiles, H: Math.max(0, ...heights) - gap };
+  }, [items, width, gap]);
+
+  return (
+    <ul ref={box} role="list" className="pg-grid pg-masonry" style={layout ? { height: layout.H } : undefined} data-ready={layout ? "" : undefined}>
+      {items.map((it, i) => {
+        const r = layout?.tiles[i];
+        return (
+          <li key={it.id} style={r ? { transform: `translate(${r.x}px, ${r.y}px)`, width: r.w } : undefined}>
+            <button type="button" className="pg-tile" style={{ ["--hue" as string]: it.hue, ["--ar" as string]: ratioOf(it) }} onClick={(e) => onOpen(i, e.currentTarget)} data-cursor="View">
+              <Media it={it} sizes={`(max-width: 640px) 100vw, ${Math.ceil(r?.w ?? 400)}px`} />
+              <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 /* ------------------------------------------------------------- canvas -- */
@@ -142,7 +182,12 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
     const heights = Array.from({ length: COLS }, (_, c) => PAD + [0, 140, 60, 200, 30, 120][c]);
     const tiles = items.map((it) => {
       const c = heights.indexOf(Math.min(...heights));
-      const w = it.w * UNIT, h = it.h * UNIT;
+      // same visual weight, own proportions; panoramas are capped by the column, tall pieces by TILE_MAX_H
+      const ar = ratioOf(it);
+      let w = Math.sqrt(TILE_AREA * ar), h = w / ar;
+      if (w > COL_W) { w = COL_W; h = w / ar; }
+      if (h > TILE_MAX_H) { h = TILE_MAX_H; w = h * ar; }
+      w = Math.round(w); h = Math.round(h);
       const x = PAD + c * (COL_W + GAP) + (COL_W - w) / 2;
       const y = heights[c];
       heights[c] += h + GAP + 24;

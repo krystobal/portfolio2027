@@ -6,6 +6,9 @@
  * 2. Copy the example block inside REAL_PIECES below, remove the // in front of each line,
  *    and fill it in. Pieces appear in the order of this list.
  * As soon as REAL_PIECES contains at least one piece, the placeholders disappear.
+ *
+ * Sizes are automatic: the site reads each image’s real proportions when it builds, and every
+ * view (Canvas, Grid, viewer) follows them, uncropped. Only set w / h to override.
  */
 export type PlaygroundItem = {
   id: string;
@@ -15,12 +18,19 @@ export type PlaygroundItem = {
   placeholder: boolean;
   /** Placeholder colour only (0–360). Any number works for real pieces. */
   hue: number;
-  /** Tile size on the Canvas view, in grid units: w 2–4, h 2–4 (e.g. 3 × 4 = portrait, 4 × 3 = landscape). */
-  w: number;
-  h: number;
   src?: string;
   alt?: string;
+  /** Optional override of the proportions (e.g. w: 3, h: 4 = portrait). Leave out for real images. */
+  w?: number;
+  h?: number;
+  /** Filled in automatically from the image file at build time. Don’t type these. */
+  width?: number;
+  height?: number;
 };
+
+/** Width ÷ height used by every view: override (w/h) → real image size → 4:5. */
+export const ratioOf = (it: PlaygroundItem) =>
+  it.w && it.h ? it.w / it.h : it.width && it.height ? it.width / it.height : 4 / 5;
 
 const REAL_PIECES: PlaygroundItem[] = [
   // {
@@ -30,7 +40,6 @@ const REAL_PIECES: PlaygroundItem[] = [
   //   caption: "Old Port at dawn, Fujifilm X100V.",
   //   src: "/playground/montreal-fog.jpg",      // the file you uploaded, without “public”
   //   alt: "The Old Port of Montreal disappearing into morning fog",
-  //   w: 3, h: 4,
   //   hue: 20,
   //   placeholder: false,
   // },
@@ -68,7 +77,7 @@ export const TIMELINE: { place: string; role: string; detail: string; period: st
   {
     place: "Image & Communication, Liège",
     role: "Web and Graphic Designer",
-    detail: "Visual identities, WordPress websites, print campaigns and photography, including digital and print campaigns with the marketing director of Browning International and Winchester.",
+    detail: "Visual identities, WordPress websites, print campaigns and photography, including digital and print campaigns for Browning International and Winchester.",
     period: "2013–2019",
   },
   {

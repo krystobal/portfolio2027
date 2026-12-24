@@ -4,6 +4,7 @@ import { Portrait } from "@/components/Portrait";
 import { IconDownload } from "@/components/Icons";
 import { Settle } from "@/components/Settle";
 import { Sheets } from "@/components/Sheets";
+import { PathProgress } from "@/components/PathProgress";
 import { hasAsset } from "@/lib/assets";
 import { pageMeta } from "@/lib/seo";
 
@@ -19,6 +20,7 @@ export default function About() {
   return (
     <>
       <Sheets />
+      <PathProgress />
       <section className="page-head" aria-labelledby="about-h1" data-ink="cloud">
         <div className="wrap">
           <p className="eyebrow">About</p>

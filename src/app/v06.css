@@ -1,5 +1,6 @@
 /* ==========================================================================
-   v0.6–v0.7 — headline motion, warmth, overlapping sheets, social links.
+   v0.6–v0.8 — headline motion, warmth, overlapping sheets, social links,
+   timeline progress, Playground proportions.
    Loaded after globals.css (imported by components/Contact.tsx, which is on every page).
    These rules are intentionally outside @layer so they take precedence over globals.css.
    ========================================================================== */
@@ -69,6 +70,16 @@
 /* timeline: dates in red */
 .timeline .place .period { color: var(--signal-ink); }
 
+/* ------------------------------------------------- timeline progress -- */
+/* v0.8: driven by components/PathProgress.tsx (first bullet → last bullet, done before the
+   section pins). Replaces the CSS scroll-timeline version, so it also works in Safari and Firefox. */
+#timeline .tl-line { display: block; animation: none; transform-origin: top; transform: scaleY(var(--p, 0)); }
+
+/* ------------------------------------------------------------ dialogs -- */
+/* v0.8 fix: .glass sets position: relative, which overrode the browser’s position: fixed for open
+   pop-ups, so a viewer / walkthrough / menu opened after scrolling could sit partly off-screen. */
+dialog.glass:modal { position: fixed; }
+
 /* --------------------------------------------------------- deep tone -- */
 /* v0.7: deep sections paint their own strong mid-tone (22 % ink over the page), so it moves with
    the section and sits flush with its border and rounded corners. The live ink drifts behind it,
@@ -87,6 +98,15 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
   /* without the live ink (no WebGL), clear sheets carry their tone themselves */
   html.sheets-on:not(.ink-live) [data-sheet][data-ink="clear"] { background-color: var(--bg); }
 }
+
+/* ---------------------------------------------- playground proportions -- */
+/* v0.8: every view follows each piece’s real proportions (--ar = width ÷ height). */
+.pg-grid .pg-tile { aspect-ratio: var(--ar, 4 / 5); }
+.pg-masonry[data-ready] { display: block; position: relative; }
+.pg-masonry[data-ready] > li { position: absolute; left: 0; top: 0; }
+.pg-masonry[data-ready] .pg-tile { width: 100%; height: auto; }
+/* viewer: the frame takes the piece’s shape and is as large as the screen allows, title and controls included */
+.viewer-media { aspect-ratio: var(--ar, 1.6); width: min(100%, calc((94dvh - 14.5rem) * var(--ar, 1.6))); }
 
 /* --------------------------------------------------------- social links -- */
 .socials { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; }
