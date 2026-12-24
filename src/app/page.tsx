@@ -3,24 +3,30 @@ import { WHY } from "@/content/demos";
 import { CaseCard } from "@/components/CaseCard";
 import { Portrait } from "@/components/Portrait";
 import { IconArrow, IconDownload } from "@/components/Icons";
+import { Settle } from "@/components/Settle";
+import { Sheets } from "@/components/Sheets";
 import { hasAsset } from "@/lib/assets";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 
 export const metadata = pageMeta({ path: "/" });
 
-/** Ink rhythm (v0.5): cloud → clear → cloud → deep → clear → deep (contact, in the layout). */
+/**
+ * Ink rhythm: cloud → clear → cloud → deep → clear → deep (contact, in the layout).
+ * v0.6 sheets (data-sheet): Work slides over the hero, About over Services, Let’s connect over Brands.
+ */
 export default function Home() {
   const cv = hasAsset(SITE.cvPath);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
+      <Sheets />
 
       <section className="section hero" aria-labelledby="hero-title" data-why={WHY.hero} data-ink="cloud">
         <div className="wrap grid">
           <h1 id="hero-title">
-            <span className="h1a">{HERO.h1a}</span>
-            <span className="h1b">{HERO.h1b}</span>
+            <span className="h1a"><Settle text={HERO.h1a} variant="ink" /></span>
+            <span className="h1b"><Settle text={HERO.h1b} /></span>
           </h1>
           <div className="hero-copy">
             <p className="lede">{HERO.lede}</p>
@@ -33,10 +39,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="work" className="section" aria-labelledby="work-title" data-why={WHY.work} data-ink="clear" tabIndex={-1}>
+      <section id="work" className="section" aria-labelledby="work-title" data-why={WHY.work} data-ink="clear" data-sheet tabIndex={-1}>
         <div className="wrap">
           <header className="sec-head">
-            <h2 id="work-title">{WORK.h2}</h2>
+            <h2 id="work-title"><Settle text={WORK.h2} /></h2>
             <p className="rv">{WORK.intro}</p>
           </header>
           <div className="cases rv-stagger">
@@ -52,7 +58,7 @@ export default function Home() {
       <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services} data-ink="cloud">
         <div className="wrap">
           <header className="sec-head">
-            <h2 id="services-title">{SERVICES.h2}</h2>
+            <h2 id="services-title"><Settle text={SERVICES.h2} /></h2>
             <p className="rv">{SERVICES.intro}</p>
           </header>
           <div className="services rv-stagger">
@@ -67,11 +73,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about} data-ink="deep">
+      <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about} data-ink="deep" data-sheet>
         <div className="wrap grid about-teaser">
           <Portrait />
           <div className="about-copy glass">
-            <h2 id="about-title">{ABOUT.h2}</h2>
+            <h2 id="about-title"><Settle text={ABOUT.h2} /></h2>
             <p className="rv">{ABOUT.p1}</p>
             <p className="rv">{ABOUT.p2}</p>
             <p className="rv">{ABOUT.p3}</p>
@@ -85,7 +91,7 @@ export default function Home() {
 
       <section id="brands" className="section" aria-labelledby="brands-title" data-why={WHY.brands} data-ink="clear">
         <div className="wrap">
-          <header className="sec-head"><h2 id="brands-title">{BRANDS.h2}</h2></header>
+          <header className="sec-head"><h2 id="brands-title"><Settle text={BRANDS.h2} /></h2></header>
           <ul role="list" className="brands rv-stagger">
             {BRANDS.names.map((b) => <li key={b}>{b}</li>)}
           </ul>

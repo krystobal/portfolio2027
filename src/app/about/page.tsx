@@ -2,6 +2,7 @@ import { ABOUT, SITE } from "@/content/site";
 import { TIMELINE } from "@/content/playground";
 import { Portrait } from "@/components/Portrait";
 import { IconDownload } from "@/components/Icons";
+import { Settle } from "@/components/Settle";
 import { hasAsset } from "@/lib/assets";
 import { pageMeta } from "@/lib/seo";
 
@@ -14,7 +15,7 @@ export default function About() {
       <section className="page-head" aria-labelledby="about-h1" data-ink="cloud">
         <div className="wrap">
           <p className="eyebrow">About</p>
-          <h1 id="about-h1">{ABOUT.h2}</h1>
+          <h1 id="about-h1"><Settle text={ABOUT.h2} /></h1>
           <p>{ABOUT.p1}</p>
         </div>
       </section>
@@ -32,7 +33,7 @@ export default function About() {
 
       <section id="timeline" className="section" aria-labelledby="tl-title" data-ink="clear">
         <div className="wrap grid">
-          <h2 id="tl-title" className="split-h">Path so far</h2>
+          <h2 id="tl-title" className="split-h"><Settle text="Path so far" /></h2>
           <div className="split-b">
             <span className="tl-line" aria-hidden="true" />
             <ol className="timeline">
@@ -40,7 +41,7 @@ export default function About() {
                 <li key={t.place + t.role} className="rv">
                   <span className="dot" aria-hidden="true" />
                   <div>
-                    <p className="place">{t.place}{t.period ? ` · ${t.period}` : ""}</p>
+                    <p className="place">{t.place}{t.period ? <> · <span className="period">{t.period}</span></> : null}</p>
                     <h3>{t.role}</h3>
                     <p>{t.detail}</p>
                   </div>

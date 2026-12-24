@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { SITE, SOCIAL } from "@/content/site";
+import { SITE } from "@/content/site";
+import { SocialLinks } from "./SocialLinks";
 import { Year } from "./Year";
 
 export function Footer() {
-  const social = SOCIAL.filter((s) => s.url);
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -21,12 +21,8 @@ export function Footer() {
             <h2>Find me</h2>
             <ul role="list">
               <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-              {social.map((s) => (
-                <li key={s.name}>
-                  <a href={s.url!} target="_blank" rel="me noopener noreferrer" aria-label={s.label} data-cursor="Visit ↗">{s.name}</a>
-                </li>
-              ))}
             </ul>
+            <SocialLinks className="socials socials-foot" />
           </div>
           <div>
             <h2>This site</h2>

@@ -32,19 +32,21 @@ export const SITE = {
 };
 
 /**
- * Social profiles (7.5, 9.2). ⚑ URLs are NOT in the copydeck. Fill them in before launch;
- * a profile with url: null is simply not rendered (and is left out of JSON-LD sameAs).
+ * Social profiles (7.5, 9.2). Shown in “Let’s connect” and the footer, and listed in the
+ * JSON-LD sameAs. A profile with url: null is simply not rendered.
+ * `icon` picks the drawing in components/SocialLinks.tsx.
  */
-export const SOCIAL: { label: string; name: string; url: string | null }[] = [
-  { name: "LinkedIn", label: "Christophe Nguyen on LinkedIn (opens in a new tab)", url: null },
-  { name: "Instagram", label: "Christophe Nguyen on Instagram (opens in a new tab)", url: null },
-  { name: "Behance", label: "Christophe Nguyen on Behance (opens in a new tab)", url: null },
-  { name: "Darkroom", label: "Christophe Nguyen on Darkroom (opens in a new tab)", url: null },
+export type SocialIcon = "linkedin" | "instagram" | "behance" | "darkroom";
+export const SOCIAL: { label: string; name: string; url: string | null; icon: SocialIcon }[] = [
+  { name: "LinkedIn", icon: "linkedin", label: "Christophe Nguyen on LinkedIn (opens in a new tab)", url: "https://www.linkedin.com/in/christophenguyen/" },
+  { name: "Instagram", icon: "instagram", label: "Christophe Nguyen on Instagram (opens in a new tab)", url: "https://www.instagram.com/christophe.nguyen/" },
+  { name: "Behance", icon: "behance", label: "Christophe Nguyen on Behance (opens in a new tab)", url: "https://www.behance.net/christophenguyen" },
+  { name: "Darkroom", icon: "darkroom", label: "Christophe Nguyen on Darkroom (opens in a new tab)", url: "https://christophenguyen.darkroom.com/" },
 ];
 
 export const HERO = {
   h1a: "Hi! I’m Christophe,", // 2.1
-  h1b: "a Senior Art Director specializing in UI/UX and design systems.", // 2.2
+  h1b: "an Art Director specializing in UI/UX and design systems.", // 2.2 (v0.6: “Art Director” in the H1)
   lede: "I turn complex content into clear, on-brand digital experiences.", // 2.3
   body: "Based in Montreal, I’ve spent more than 15 years taking brands from concept to production. Today, I’m a Senior Art Director at Ogilvy, where I lead digital projects for international pharmaceutical and healthcare brands.", // 2.4
   cta1: "Get in touch", // 2.5
@@ -80,7 +82,6 @@ export const SERVICES = {
 };
 
 export type MetricKind = "Result" | "Scope";
-
 export type NdaCase = {
   id: string;
   category: string;
@@ -104,6 +105,7 @@ export const WORK = {
 };
 
 // 4.17 – 4.20c. Category labels are typed in sentence case; caps are CSS.
+// To add a case: copy one block below, paste it where it should appear, and edit it (see README).
 export const NDA_CASES: NdaCase[] = [
   {
     id: "oncology",

@@ -1,7 +1,11 @@
 /**
- * Playground items (PRD §6.4). ⚑ No assets supplied yet: every item below is a PLACEHOLDER.
- * Replace with real pieces (target 12–20). For a real piece add `src` (image in /public/playground)
- * and `alt`, and set placeholder: false.
+ * Playground items (PRD §6.4).
+ *
+ * HOW TO ADD A PIECE (full steps in README.md):
+ * 1. Upload the image to public/playground/ (for example public/playground/montreal-fog.jpg).
+ * 2. Copy the example block inside REAL_PIECES below, remove the // in front of each line,
+ *    and fill it in. Pieces appear in the order of this list.
+ * As soon as REAL_PIECES contains at least one piece, the placeholders disappear.
  */
 export type PlaygroundItem = {
   id: string;
@@ -9,15 +13,31 @@ export type PlaygroundItem = {
   kind: "Photography" | "Design" | "Code";
   caption: string;
   placeholder: boolean;
+  /** Placeholder colour only (0–360). Any number works for real pieces. */
   hue: number;
+  /** Tile size on the Canvas view, in grid units: w 2–4, h 2–4 (e.g. 3 × 4 = portrait, 4 × 3 = landscape). */
   w: number;
   h: number;
   src?: string;
   alt?: string;
 };
 
+const REAL_PIECES: PlaygroundItem[] = [
+  // {
+  //   id: "montreal-fog",                       // unique, lowercase, no spaces
+  //   title: "Montreal fog",
+  //   kind: "Photography",                      // "Photography", "Design" or "Code"
+  //   caption: "Old Port at dawn, Fujifilm X100V.",
+  //   src: "/playground/montreal-fog.jpg",      // the file you uploaded, without “public”
+  //   alt: "The Old Port of Montreal disappearing into morning fog",
+  //   w: 3, h: 4,
+  //   hue: 20,
+  //   placeholder: false,
+  // },
+];
+
 const kinds: PlaygroundItem["kind"][] = ["Photography", "Design", "Code"];
-export const PLAYGROUND: PlaygroundItem[] = Array.from({ length: 14 }, (_, i) => {
+const PLACEHOLDERS: PlaygroundItem[] = Array.from({ length: 14 }, (_, i) => {
   const kind = kinds[i % 3];
   return {
     id: `item-${i + 1}`,
@@ -31,12 +51,48 @@ export const PLAYGROUND: PlaygroundItem[] = Array.from({ length: 14 }, (_, i) =>
   };
 });
 
+export const PLAYGROUND: PlaygroundItem[] = REAL_PIECES.length ? REAL_PIECES : PLACEHOLDERS;
+
 /**
- * About timeline (PRD §6.3). ⚑ Waiting for the final CV: no dates are invented.
- * Only facts stated in the copydeck are used. Add `period` and more roles from the CV.
+ * About timeline (PRD §6.3), from “Christophe_Nguyen_CV_2026_Optimized_EN”.
+ * Oldest first; Ogilvy closes the path. Education is intentionally left out.
+ * ⚑ The Grey / TANK role reads “2023–Present” on the CV; shown as 2023–2026 for the launch.
  */
 export const TIMELINE: { place: string; role: string; detail: string; period: string | null }[] = [
-  { place: "Liège, Belgium", role: "Graphic design, web and 3D", detail: "Where the path started.", period: null },
-  { place: "Montreal", role: "Art Director, UI/UX and design systems", detail: "Brands taken from concept to production, for more than 15 years in total.", period: null },
-  { place: "Ogilvy, Montreal", role: "Senior Art Director", detail: "Leading digital projects for international pharmaceutical and healthcare brands.", period: null },
+  {
+    place: "Belgium and Canada",
+    role: "Graphic, web, motion and 3D",
+    detail: "Graphic and web design, VFX compositing and 3D animation, for organizations including Just For Laughs and Smartbox Canada.",
+    period: "2007–2012",
+  },
+  {
+    place: "Image & Communication, Liège",
+    role: "Web and Graphic Designer",
+    detail: "Visual identities, WordPress websites, print campaigns and photography, including digital and print campaigns with the marketing director of Browning International and Winchester.",
+    period: "2013–2019",
+  },
+  {
+    place: "TANK Worldwide, Montreal",
+    role: "Senior Web and Graphic Designer",
+    detail: "Brand lead designer for international pharmaceutical brands, turning dense content for patients and healthcare professionals into clear, well-structured materials.",
+    period: "2019–2022",
+  },
+  {
+    place: "TANK Worldwide, Montreal",
+    role: "Lead Digital Designer and UI/UX Designer",
+    detail: "Built shared design systems across multiple brands and trained 12+ designers in Figma.",
+    period: "2022–2023",
+  },
+  {
+    place: "Grey / TANK Worldwide, Montreal",
+    role: "Art Director and UI/UX Designer",
+    detail: "Art direction and UI design for international pharmaceutical and healthcare brands, and the digital design quality standards across both agencies.",
+    period: "2023–2026",
+  },
+  {
+    place: "Ogilvy, Montreal",
+    role: "Senior Digital Art Director",
+    detail: "Leading digital projects for international pharmaceutical and healthcare brands.",
+    period: "2027",
+  },
 ];
