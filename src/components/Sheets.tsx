@@ -11,6 +11,10 @@ import { useEffect } from "react";
  * About page: story over the intro, Path so far over the story, Let’s connect over Path so far.
  * Off with reduced motion (normal scrolling). Cost per frame: a few rect reads and one
  * clip-path per pair, only while a pair is on screen.
+ *
+ * v0.9 fix: the fade and recede now start only when the sheet actually overlaps the section.
+ * Before, they started as soon as the sheet’s edge entered the screen, so a short section
+ * (e.g. the About page intro) looked dimmed and grey before anything covered it.
  */
 export function Sheets() {
   useEffect(() => {
@@ -19,6 +23,9 @@ export function Sheets() {
     let pairs: { sheet: HTMLElement; under: HTMLElement }[] = [];
     let raf = 0;
 
+    const clear = (under: HTMLElement) => {
+      under.style.clipPath = ""; under.style.transform = ""; under.style.setProperty("--cov", "0"); delete under.dataset.hidden;
+    };
     const reset = () => {
       pairs.forEach(({ under }) => {
         under.style.removeProperty("--stick"); under.style.removeProperty("--cov");
@@ -36,8 +43,10 @@ export function Sheets() {
       const vh = innerHeight;
       for (const { sheet, under } of pairs) {
         const top = sheet.getBoundingClientRect().top;
-        const cov = Math.max(0, Math.min(1, (vh - top) / vh));
-        if (cov <= 0) { under.style.clipPath = ""; under.style.transform = ""; under.style.setProperty("--cov", "0"); delete under.dataset.hidden; continue; }
+        const before = under.getBoundingClientRect();
+        const overlap = before.bottom - top;                       // px of the section already under the sheet
+        if (overlap <= 0.5) { clear(under); continue; }            // not covered yet: untouched, full colour
+        const cov = Math.max(0, Math.min(1, overlap / Math.min(vh, under.offsetHeight)));
         const s = 1 - 0.03 * cov;
         under.style.transform = `scale(${s})`;
         under.style.setProperty("--cov", cov.toFixed(3));

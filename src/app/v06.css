@@ -1,6 +1,6 @@
 /* ==========================================================================
-   v0.6–v0.8 — headline motion, warmth, overlapping sheets, social links,
-   timeline progress, Playground proportions.
+   v0.6–v0.9 — headline motion, warmth, overlapping sheets, social links,
+   timeline progress, Playground proportions, consistency fixes.
    Loaded after globals.css (imported by components/Contact.tsx, which is on every page).
    These rules are intentionally outside @layer so they take precedence over globals.css.
    ========================================================================== */
@@ -79,6 +79,13 @@
 /* v0.8 fix: .glass sets position: relative, which overrode the browser’s position: fixed for open
    pop-ups, so a viewer / walkthrough / menu opened after scrolling could sit partly off-screen. */
 dialog.glass:modal { position: fixed; }
+
+/* ------------------------------------------------------- consistency -- */
+/* v0.9: every headline is the main text colour, at rest, in every section and both themes.
+   Hierarchy comes from size and weight, not from greying a line out. */
+.hero .h1b { color: var(--fg); }
+/* v0.9: the Result / Scope tags are no longer shown on the Recent work cards. */
+.case .tag { display: none; }
 
 /* --------------------------------------------------------- deep tone -- */
 /* v0.7: deep sections paint their own strong mid-tone (22 % ink over the page), so it moves with

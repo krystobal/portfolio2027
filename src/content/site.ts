@@ -23,7 +23,7 @@ export const SITE = {
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
   title: "Christophe Nguyen | Senior Art Director, UI/UX & Design Systems", // 0.1
   description:
-    "Montreal Senior Art Director at Ogilvy specializing in UI/UX and design systems. I turn complex healthcare and brand content into clear, on-brand experiences.", // 0.2
+    "Montreal Senior Digital Art Director at Ogilvy specializing in UI/UX and design systems. I turn complex healthcare and brand content into clear, on-brand experiences.", // 0.2 (v0.9: title at Ogilvy)
   tagline: "Senior Art Director | UI/UX & Design Systems", // 0.3
   email: "hello@christophenguyen.com", // 7.4
   cvPath: "/cv/christophe-nguyen-cv.pdf",
@@ -48,7 +48,7 @@ export const HERO = {
   h1a: "Hi! I’m Christophe,", // 2.1
   h1b: "an Art Director specializing in UI/UX and design systems.", // 2.2 (v0.6: “Art Director” in the H1)
   lede: "I turn complex content into clear, on-brand digital experiences.", // 2.3
-  body: "Based in Montreal, I’ve spent more than 15 years taking brands from concept to production. Today, I’m a Senior Art Director at Ogilvy, where I lead digital projects for international pharmaceutical and healthcare brands.", // 2.4
+  body: "Based in Montreal, I’ve spent more than 15 years taking brands from concept to production. Today, I’m a Senior Digital Art Director at Ogilvy, where I lead digital projects for international pharmaceutical and healthcare brands.", // 2.4 (v0.9: title at Ogilvy)
   cta1: "Get in touch", // 2.5
   cta2: "Download my CV", // 2.6
 };
@@ -87,6 +87,7 @@ export type NdaCase = {
   category: string;
   metric: string;
   metricText: string;
+  /** Kept for your own tracking (outcome vs size of the work). v0.9: no longer shown on the cards. */
   kind: MetricKind;
   deliverable: string;
   description: string;
@@ -177,8 +178,8 @@ export const NDA_CASES: NdaCase[] = [
 export const ABOUT = {
   h2: "Behind the designs", // 5.2
   portraitAlt: "Portrait of Christophe Nguyen, Senior Art Director in Montreal", // 5.1
-  portraitCredit: "Photo: Yang Guo",
-  p1: "I’m a Senior Art Director at Ogilvy in Montreal, where I lead digital projects for international pharmaceutical and healthcare brands. My path started in Liège, Belgium, in graphic design, web and 3D, and led me to UI/UX and design systems. I work in both French and English.", // 5.3
+  portraitCredit: "Photo: Yang Guo", // no longer displayed (v0.8)
+  p1: "I’m a Senior Digital Art Director at Ogilvy in Montreal, where I lead digital projects for international pharmaceutical and healthcare brands. My path started in Liège, Belgium, in graphic design, web and 3D, and led me to UI/UX and design systems. I work in both French and English.", // 5.3 (v0.9: title at Ogilvy)
   p2: "I thrive on collaborating with other creative minds to bring out the best in every project. I rely on open communication to understand my clients’ goals, and I enjoy sharing what I know, from training designers in Figma to setting shared design standards.", // 5.4
   p3: "During my spare time, there’s a good chance you’ll find me practicing Muay Thai or exploring the world through my camera lens.", // 5.5
   cta: "Download my CV", // 5.6
