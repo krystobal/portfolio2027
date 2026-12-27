@@ -6,7 +6,6 @@ import { IconArrow } from "@/components/Icons";
 import { Icon, SERVICE_ICON } from "@/components/BrandIcons";
 import { Settle } from "@/components/Settle";
 import { Sheets } from "@/components/Sheets";
-import { hasAsset } from "@/lib/assets";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 
@@ -21,7 +20,6 @@ export const metadata = pageMeta({ path: "/" });
  * v1.1: the About section is a short teaser; the full story lives on the About page.
  */
 export default function Home() {
-  const cv = hasAsset(SITE.cvPath);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
@@ -38,7 +36,7 @@ export default function Home() {
             <p className="body">{HERO.body}</p>
             <div className="btn-row">
               <a href="#contact" className="btn btn-primary" data-cursor="Say hi">{HERO.cta1}<IconArrow /></a>
-              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{HERO.cta2}</a>}
+              <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{HERO.cta2}</a>
             </div>
           </div>
         </div>

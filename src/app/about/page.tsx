@@ -7,7 +7,6 @@ import { Sheets } from "@/components/Sheets";
 import { PathProgress } from "@/components/PathProgress";
 import { Journey } from "@/components/Journey";
 import { Currently } from "@/components/Currently";
-import { hasAsset } from "@/lib/assets";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "About", path: "/about", description: ABOUT.p1 });
@@ -18,7 +17,6 @@ export const metadata = pageMeta({ title: "About", path: "/about", description: 
  * v1.1: own intro (not the homepage teaser), real Belgium → Canada map.
  */
 export default function About() {
-  const cv = hasAsset(SITE.cvPath);
   return (
     <>
       <Sheets />
@@ -43,7 +41,7 @@ export default function About() {
               <p className="rv">{ABOUT.p2}</p>
               <p className="rv">{ABOUT.p2b}</p>
               <p className="rv">{ABOUT.p3}</p>
-              {cv && <div className="btn-row"><a href={SITE.cvPath} className="btn btn-primary" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{ABOUT.cta}</a></div>}
+              <div className="btn-row"><a href={SITE.cvPath} className="btn btn-primary" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{ABOUT.cta}</a></div>
             </div>
           </div>
         </div>
