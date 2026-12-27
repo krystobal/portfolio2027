@@ -65,25 +65,26 @@ export const PLAYGROUND: PlaygroundItem[] = REAL_PIECES.length ? REAL_PIECES : P
 /**
  * About timeline (PRD §6.3), from “Christophe_Nguyen_CV_2026_Optimized_EN”.
  * Oldest first; Ogilvy closes the path. Education is intentionally left out.
+ * v1.0: entries start with a verb (approved copy review), except Ogilvy (kept as is).
  * ⚑ The Grey / TANK role reads “2023–Present” on the CV; shown as 2023–2026 for the launch.
  */
 export const TIMELINE: { place: string; role: string; detail: string; period: string | null }[] = [
   {
     place: "Belgium and Canada",
     role: "Graphic, web, motion and 3D",
-    detail: "Graphic and web design, VFX compositing and 3D animation, for organizations including Just For Laughs and Smartbox Canada.",
+    detail: "Worked across graphic design, web, VFX compositing and 3D animation, for clients including Just For Laughs and Smartbox Canada.",
     period: "2007–2012",
   },
   {
     place: "Image & Communication, Liège",
     role: "Web and Graphic Designer",
-    detail: "Visual identities, WordPress websites, print campaigns and photography, including digital and print campaigns for Browning International and Winchester.",
+    detail: "Created visual identities, WordPress websites, print campaigns and photography, including digital and print campaigns for Browning International and Winchester.",
     period: "2013–2019",
   },
   {
     place: "TANK Worldwide, Montreal",
     role: "Senior Web and Graphic Designer",
-    detail: "Brand lead designer for international pharmaceutical brands, turning dense content for patients and healthcare professionals into clear, well-structured materials.",
+    detail: "Led brand design for international pharmaceutical brands, turning dense content for patients and healthcare professionals into clear, well-structured materials.",
     period: "2019–2022",
   },
   {
@@ -95,7 +96,7 @@ export const TIMELINE: { place: string; role: string; detail: string; period: st
   {
     place: "Grey / TANK Worldwide, Montreal",
     role: "Art Director and UI/UX Designer",
-    detail: "Art direction and UI design for international pharmaceutical and healthcare brands, and the digital design quality standards across both agencies.",
+    detail: "Led art direction and UI design for international pharmaceutical and healthcare brands, and defined the digital design quality standards across Grey and TANK Worldwide.",
     period: "2023–2026",
   },
   {

@@ -2,7 +2,8 @@ import { ABOUT, BRANDS, HERO, NDA_CASES, SERVICES, SITE, WORK } from "@/content/
 import { WHY } from "@/content/demos";
 import { CaseCard } from "@/components/CaseCard";
 import { Portrait } from "@/components/Portrait";
-import { IconArrow, IconDownload } from "@/components/Icons";
+import { IconArrow } from "@/components/Icons";
+import { Icon, SERVICE_ICON } from "@/components/BrandIcons";
 import { Settle } from "@/components/Settle";
 import { Sheets } from "@/components/Sheets";
 import { hasAsset } from "@/lib/assets";
@@ -14,6 +15,7 @@ export const metadata = pageMeta({ path: "/" });
 /**
  * Ink rhythm: cloud → clear → cloud → deep → clear → deep (contact, in the layout).
  * Sheets (data-sheet): Work slides over the hero, About over Services, Let’s connect over Brands.
+ * v1.0: icons on services, featured first case (red-pen circle), CV icon.
  */
 export default function Home() {
   const cv = hasAsset(SITE.cvPath);
@@ -33,7 +35,7 @@ export default function Home() {
             <p className="body">{HERO.body}</p>
             <div className="btn-row">
               <a href="#contact" className="btn btn-primary" data-cursor="Say hi">{HERO.cta1}<IconArrow /></a>
-              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download">{HERO.cta2}<IconDownload /></a>}
+              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{HERO.cta2}</a>}
             </div>
           </div>
         </div>
@@ -46,7 +48,7 @@ export default function Home() {
             <p className="rv">{WORK.intro}</p>
           </header>
           <div className="cases rv-stagger">
-            {NDA_CASES.map((c) => <CaseCard key={c.id} c={c} />)}
+            {NDA_CASES.map((c, i) => <CaseCard key={c.id} c={c} featured={i === 0} />)}
           </div>
           <div className="work-closing rv">
             <p>{WORK.closing}</p>
@@ -64,6 +66,7 @@ export default function Home() {
           <div className="services rv-stagger">
             {SERVICES.items.map((s) => (
               <article key={s.title} className="service">
+                {SERVICE_ICON[s.title] && <Icon name={SERVICE_ICON[s.title]} size={44} className="bicon svc-icon" />}
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
                 <ul role="list">{s.list.map((l) => <li key={l}>{l}</li>)}</ul>
@@ -80,10 +83,11 @@ export default function Home() {
             <h2 id="about-title"><Settle text={ABOUT.h2} /></h2>
             <p className="rv">{ABOUT.p1}</p>
             <p className="rv">{ABOUT.p2}</p>
+            <p className="rv">{ABOUT.p2b}</p>
             <p className="rv">{ABOUT.p3}</p>
             <div className="btn-row">
               <Link href="/about" className="btn" data-cursor="Read">More about me<IconArrow /></Link>
-              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download">{ABOUT.cta}<IconDownload /></a>}
+              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{ABOUT.cta}</a>}
             </div>
           </div>
         </div>

@@ -2,19 +2,21 @@ import Link from "next/link";
 import type { NdaCase } from "@/content/site";
 import { CountUp } from "./CountUp";
 import { DEMOS } from "@/content/demos";
+import { CASE_ICON, Icon } from "./BrandIcons";
+import { RedPen } from "./RedPen";
 
-export function CaseCard({ c }: { c: NdaCase }) {
+/** v1.0: category icon, no Result/Scope tag, optional featured layout with the red-pen circle. */
+export function CaseCard({ c, featured = false }: { c: NdaCase; featured?: boolean }) {
   const demo = c.demo ? DEMOS.find((d) => `/demos/${d.slug}` === c.demo) : undefined;
+  const icon = CASE_ICON[c.id];
+  const metric = <CountUp value={c.metric} />;
   return (
-    <article className="case glass" aria-labelledby={`case-${c.id}`}>
-      <h3 id={`case-${c.id}`}>{c.category}</h3>
+    <article className={`case glass${featured ? " case-featured" : ""}`} aria-labelledby={`case-${c.id}`}>
+      <h3 id={`case-${c.id}`}>{icon && <Icon name={icon} size="1.6em" />}<span>{c.category}</span></h3>
       <p className="metric" style={{ viewTransitionName: `metric-${c.id}` }}>
-        <CountUp value={c.metric} />
+        {featured ? <RedPen>{metric}</RedPen> : metric}
       </p>
-      <p className="metric-text">
-        <span className="tag" data-kind={c.kind}>{c.kind}<span className="sr-only"> metric:</span></span>
-        {c.metricText}
-      </p>
+      <p className="metric-text">{c.metricText}</p>
       <p className="case-deliv">{c.deliverable}</p>
       <p className="case-desc">{c.description}</p>
       <div className="case-actions">

@@ -1,6 +1,7 @@
 /* ==========================================================================
-   v0.6–v0.9 — headline motion, warmth, overlapping sheets, social links,
-   timeline progress, Playground proportions, consistency fixes.
+   v0.6–v1.0 — headline motion, warmth, overlapping sheets, social links,
+   timeline progress, Playground proportions, consistency fixes,
+   brand icons, featured case, red pen, Belgium → Canada line, “Currently” card.
    Loaded after globals.css (imported by components/Contact.tsx, which is on every page).
    These rules are intentionally outside @layer so they take precedence over globals.css.
    ========================================================================== */
@@ -9,13 +10,11 @@
 :root[data-theme="light"] { --signal-ink: #c81e0a; }
 
 /* ---------------------------------------------------- headline motion -- */
-/* The sideways drift of v0.5 is retired: ink never travels sideways. */
 .sec-head h2, .about-copy h2, .split-h, .decision > h2, .page-head h1, .demo-head h1 { animation: none; }
 
-/* Settle: each word sinks 12 px into place while a soft fade moves from its top to its bottom. */
 .settle .sw {
   display: inline-block;
-  padding-block: .14em .22em; margin-block: -.14em -.22em;      /* room for accents and descenders */
+  padding-block: .14em .22em; margin-block: -.14em -.22em;
   -webkit-mask-image: linear-gradient(to bottom, #000 42%, transparent 58%);
   mask-image: linear-gradient(to bottom, #000 42%, transparent 58%);
   -webkit-mask-size: 100% 300%; mask-size: 100% 300%;
@@ -34,7 +33,6 @@
 }
 
 /* ------------------------------------------------------------- warmth -- */
-/* A red full stop that drops in after the words of key headlines. */
 .sec-head h2 .settle::after, .about-copy h2 .settle::after, .contact h2 .settle::after,
 .page-head h1 .settle::after, .split-h .settle::after {
   content: "." / ""; color: var(--signal); display: inline-block;
@@ -44,13 +42,9 @@
 @keyframes stop { from { translate: 0 -.5em; opacity: 0; } }
 @media (prefers-reduced-motion: reduce), (scripting: none) { .settle::after { animation: none !important; } }
 
-/* eyebrows open with the brand triangle */
 .eyebrow::before { content: ""; display: inline-block; width: 5px; height: 9px; margin-right: .55rem; background: var(--signal); clip-path: polygon(100% 0, 0 50%, 100% 100%); vertical-align: 1px; }
-
-/* services: a short red stroke above each title */
 .service h3::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--signal); margin-bottom: 1rem; }
 
-/* links draw a red underline in */
 .site-footer ul:not(.socials) a, .prose a {
   text-decoration: none;
   background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0 1.5px no-repeat;
@@ -59,60 +53,39 @@
 .site-footer ul:not(.socials) a:hover, .prose a:hover { text-decoration: none; background-size: 100% 1.5px; }
 .email-line a { transition: border-color .3s; }
 
-/* NDA cards and brands warm up on hover */
 .case:hover, .case:focus-within { border-color: color-mix(in oklab, var(--signal) 55%, var(--line-strong)); }
 .brands li { transition: color .3s; }
 .brands li:hover { color: var(--signal-ink); }
-
-/* glass edge catches a warm, red-tinted light */
 .glass::after { background: radial-gradient(220px circle at var(--gx, -999px) var(--gy, -999px), color-mix(in oklab, var(--signal) 55%, var(--fg)), transparent 70%); }
-
-/* timeline: dates in red */
 .timeline .place .period { color: var(--signal-ink); }
 
 /* ------------------------------------------------- timeline progress -- */
-/* v0.8: driven by components/PathProgress.tsx (first bullet → last bullet, done before the
-   section pins). Replaces the CSS scroll-timeline version, so it also works in Safari and Firefox. */
 #timeline .tl-line { display: block; animation: none; transform-origin: top; transform: scaleY(var(--p, 0)); }
 
 /* ------------------------------------------------------------ dialogs -- */
-/* v0.8 fix: .glass sets position: relative, which overrode the browser’s position: fixed for open
-   pop-ups, so a viewer / walkthrough / menu opened after scrolling could sit partly off-screen. */
 dialog.glass:modal { position: fixed; }
 
 /* ------------------------------------------------------- consistency -- */
-/* v0.9: every headline is the main text colour, at rest, in every section and both themes.
-   Hierarchy comes from size and weight, not from greying a line out. */
 .hero .h1b { color: var(--fg); }
-/* v0.9: the Result / Scope tags are no longer shown on the Recent work cards. */
-.case .tag { display: none; }
+.case .tag, .demo-head .tag { display: none; }
 
 /* --------------------------------------------------------- deep tone -- */
-/* v0.7: deep sections paint their own strong mid-tone (22 % ink over the page), so it moves with
-   the section and sits flush with its border and rounded corners. The live ink drifts behind it,
-   capped so tone + ink stay ≤ 28 % (src/lib/ink.ts). Without live ink, globals.css applies. */
 html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 
 /* -------------------------------------------------------------- sheets -- */
-/* Set up by components/Sheets.tsx (homepage and About). The pinned section is clipped at the sheet’s top edge. */
 @media (prefers-reduced-motion: no-preference) {
   html.sheets-on [data-sheet] { position: relative; z-index: 1; border-top: 1px solid color-mix(in oklab, var(--fg) 24%, transparent); border-radius: var(--r-m) var(--r-m) 0 0; }
-  /* own compositor layers (cheap to move, clip and fade); nothing painted once fully covered.
-     Declared after [data-sheet]: a section can be a sheet and then pinned under the next one. */
   html.sheets-on [data-covered] { position: sticky; top: var(--stick, 0px); z-index: 0; transform-origin: 50% 0; will-change: transform; contain: paint; }
   html.sheets-on [data-covered][data-hidden] { visibility: hidden; }
   html.sheets-on [data-covered]::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--bg); opacity: calc(var(--cov, 0) * .55); will-change: opacity; }
-  /* without the live ink (no WebGL), clear sheets carry their tone themselves */
   html.sheets-on:not(.ink-live) [data-sheet][data-ink="clear"] { background-color: var(--bg); }
 }
 
 /* ---------------------------------------------- playground proportions -- */
-/* v0.8: every view follows each piece’s real proportions (--ar = width ÷ height). */
 .pg-grid .pg-tile { aspect-ratio: var(--ar, 4 / 5); }
 .pg-masonry[data-ready] { display: block; position: relative; }
 .pg-masonry[data-ready] > li { position: absolute; left: 0; top: 0; }
 .pg-masonry[data-ready] .pg-tile { width: 100%; height: auto; }
-/* viewer: the frame takes the piece’s shape and is as large as the screen allows, title and controls included */
 .viewer-media { aspect-ratio: var(--ar, 1.6); width: min(100%, calc((94dvh - 14.5rem) * var(--ar, 1.6))); }
 
 /* --------------------------------------------------------- social links -- */
@@ -133,7 +106,73 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 .site-footer .socials-foot a:hover span { background-size: 100% 1.5px; }
 .site-footer .socials-foot svg { width: 16px; height: 16px; }
 
+/* ============================================================ v1.0 ===== */
+
+/* ------------------------------------------------------------- icons -- */
+.bicon { flex: none; display: inline-block; vertical-align: middle; overflow: visible; }
+.btn .bicon { margin-inline: -.15em .05em; }
+/* case category: icon replaces nothing, sits before the label */
+.case h3 { display: flex; align-items: center; gap: .6rem; }
+.case h3 .bicon { color: var(--fg); }
+.demo-cat { display: flex; align-items: center; gap: .6rem; }
+.demo-cat::before { display: none; }
+.demo-cat .bicon { color: var(--fg); }
+/* services: the icon takes the place of the short red stroke */
+.service .svc-icon { display: block; margin-bottom: 1.1rem; color: var(--fg); }
+.service:has(.svc-icon) h3::before { display: none; }
+
+/* ------------------------------------------------------ featured case -- */
+/* figures scale with their card, so long ones (“19 / 19”) never overflow */
+.cases .case { container-type: inline-size; }
+.cases .case .metric { font-size: min(clamp(4rem, 2rem + 5vw, 8rem), 24cqi); }
+@media (min-width: 1280px) {
+  .cases .case-featured { grid-column: span 2; grid-row: span 2; justify-content: center; padding: clamp(2rem, 1.5rem + 2vw, 4rem); }
+  .cases .case-featured .metric { font-size: min(clamp(7rem, 2rem + 9vw, 16rem), 34cqi); margin-block: .35em .2em; }
+  .case-featured .metric-text { font-size: var(--step-1); }
+  .case-featured .case-desc { font-size: var(--step-1); line-height: 1.45; max-width: 30em; }
+  .case-featured .case-actions { margin-top: 1.5rem; }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  .cases .case-featured { grid-column: 1 / -1; }
+}
+
+/* ------------------------------------------------------------ red pen -- */
+.redpen { position: relative; display: inline-block; }
+.redpen > svg { position: absolute; max-width: none; pointer-events: none; overflow: visible; fill: none; stroke: var(--signal); stroke-linecap: round; stroke-linejoin: round; }
+.redpen-circle > svg { inset: -22% -14% -28% -16%; width: 130%; height: 150%; stroke-width: 2.4px; vector-effect: non-scaling-stroke; }
+.redpen-underline > svg { left: -2%; right: -2%; bottom: -.2em; height: .35em; width: 104%; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.redpen path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.6, .05, .3, 1) .35s; }
+.redpen[data-in] path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce), (scripting: none) { .redpen path { stroke-dashoffset: 0; transition: none; } }
+
+/* ------------------------------------------- About: right column -- */
+.about-story { align-items: stretch; }
+@media (min-width: 1024px) { .about-story > .portrait { align-self: center; } }
+.about-side { display: grid; gap: clamp(1.5rem, 1rem + 1.5vw, 3rem); align-content: space-between; }
+@media (min-width: 1024px) { .grid > .about-side { grid-column: 7 / -1; } }
+.about-side .about-copy { margin: 0; }
+
+/* Belgium → Canada */
+.journey { margin: 0; }
+.journey svg { display: block; width: 100%; height: auto; max-height: 15rem; overflow: visible; }
+.journey path { fill: none; stroke-linecap: round; }
+.journey-ghost { stroke: var(--line); stroke-width: 2; stroke-dasharray: .006 .012; }
+.journey-line { stroke: var(--fg); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.journey svg[data-live] .journey-line { stroke-dashoffset: calc(1 - var(--p, 0)); }
+.journey-start { fill: var(--fg); }
+.journey .journey-end { fill: var(--signal); stroke: var(--signal); stroke-width: 3; stroke-linejoin: round; transition: opacity .4s, translate .5s cubic-bezier(.3, 1.4, .5, 1); }
+.journey svg[data-live] .journey-end { opacity: clamp(0, calc((var(--p, 0) - .94) * 20), 1); }
+.journey-label { fill: var(--muted); font: 500 15px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+
+/* Currently */
+.currently { display: grid; gap: .55rem; padding: clamp(1.1rem, .9rem + .8vw, 1.8rem); border-radius: var(--r-m); }
+.currently-text { font-size: var(--step-1); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; min-height: 1.35em; transition: opacity .5s; }
+.currently:not([data-ready]) .currently-text { opacity: 0; }
+@media (scripting: none) { .currently { display: none; } }
+
 @media (forced-colors: active) {
   .eyebrow::before, .service h3::before { background: CanvasText; }
   .socials a { border-color: CanvasText; }
+  .bicon-tri, .journey-end { fill: CanvasText; stroke: CanvasText; }
+  .redpen > svg { stroke: CanvasText; }
 }

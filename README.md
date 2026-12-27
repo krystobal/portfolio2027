@@ -1,4 +1,4 @@
-# christophenguyen.com — v0.8
+# christophenguyen.com — v1.0
 
 Custom Next.js portfolio, hosted on Vercel. Every change is made **in the browser on GitHub**:
 GitHub saves it, Vercel rebuilds automatically, and the site updates 1–2 minutes later.
@@ -14,7 +14,7 @@ GitHub saves it, Vercel rebuilds automatically, and the site updates 1–2 minut
 1. Open the repository on GitHub and click through the folders to the file (for example `src` → `content` → `site.ts`).
 2. Click the **pencil icon** (Edit this file) at the top right of the file.
 3. Make the change. Keep every comma, quote mark and bracket in place — they matter.
-4. Click **Commit changes…**, write a short description (for example `Add vaccine case study`), keep **Commit directly to the main branch**, then **Commit changes**.
+4. Click **Commit changes…**, write a short description, keep **Commit directly to the main branch**, then **Commit changes**.
 5. Wait 1–2 minutes, then open the site and hard-refresh (Ctrl/Cmd + Shift + R).
 
 **If something breaks:** Vercel keeps the previous version online when a build fails, so the live site is never broken.
@@ -29,11 +29,12 @@ To undo a change on GitHub, open the file → **History** → pick the previous 
 3. Use lowercase file names without spaces or accents: `montreal-fog.jpg`, not `Montréal Fog.JPG`.
    Export images at about 2400 px on the long side, JPG quality ~80 (or WebP).
 
-Uploading a file with the same name in the same folder **replaces** it. That's also how you install a new version of the site (see §7).
+Uploading a file with the same name in the same folder **replaces** it. That's also how you install a new version of the site (see §8).
 
 ## 3. Adding a case study (Work section)
 
 File: `src/content/site.ts`, list `NDA_CASES`. Cases appear in the order of the list.
+**The first case is the featured one** (large card, red-pen circle on its figure). Move a block to the top to feature it.
 
 1. Copy one complete block, from its `{` to its `},`, and paste it where the new case should appear.
 2. Edit the copy:
@@ -44,7 +45,7 @@ File: `src/content/site.ts`, list `NDA_CASES`. Cases appear in the order of the 
     category: "Dermatology brand",     // small caps line at the top of the card
     metric: "3×",                      // the big number
     metricText: "faster access to dosing information",
-    kind: "Result",                    // "Result" (an outcome) or "Scope" (size of the work)
+    kind: "Result",                    // for your own tracking only (not shown)
     deliverable: "Website for healthcare professionals",
     description: "One or two sentences on what you made and the decision behind it.",
     approved: true,                    // false = still waiting for client approval
@@ -53,37 +54,30 @@ File: `src/content/site.ts`, list `NDA_CASES`. Cases appear in the order of the 
 
 - Only publish a metric you can stand behind; keep `approved: false` until it's confirmed (`npm run prelaunch` lists those).
 - `demo: "/demos/…"` adds a “Try the demo” button, but only works for an existing demo page; leave it out otherwise.
-- The work intro says “Here are six examples” — update that sentence (`WORK.intro`, same file) if the count changes.
+- **Icons:** the six existing ids (oncology, haematology, vaccine, psychiatry, digestive, respiratory) get their icon automatically.
+  A new id shows no icon until one is drawn and added to `CASE_ICON` in `src/components/BrandIcons.tsx`.
+- The work intro says “Here are six projects” — update that sentence (`WORK.intro`, same file) if the count changes.
 
 ## 4. Adding Playground pieces
 
 1. Upload the images to `public/playground/` (see §2). **JPG, PNG, WebP or GIF.**
    iPhone HEIC and AVIF files aren't measured automatically — export those as JPG.
-2. Open `src/content/playground.ts`. Inside `REAL_PIECES` there is a commented example. Copy it, remove the `//` at the start of each line, and fill it in:
-
-```ts
-  {
-    id: "montreal-fog",
-    title: "Montreal fog",
-    kind: "Photography",                 // "Photography", "Design" or "Code"
-    caption: "Old Port at dawn, Fujifilm X100V.",
-    src: "/playground/montreal-fog.jpg", // the uploaded file, without “public”
-    alt: "The Old Port of Montreal disappearing into morning fog",
-    hue: 20,
-    placeholder: false,
-  },
-```
-
+2. Open `src/content/playground.ts`. Inside `REAL_PIECES` there is a commented example. Copy it, remove the `//` at the start of each line, and fill it in.
 3. Commit. As soon as one real piece exists, all placeholders disappear. Aim for 12–20 pieces.
 
-**Sizes are automatic.** When the site builds, it reads each image's real width and height (camera rotation
-included), and every view follows those proportions, uncropped: the Canvas tiles, the Grid (masonry) and the
-enlarged viewer. Portrait, landscape, square and panoramas all work. You don't need to type any size.
-To force a different shape, add `w: 3, h: 4,` (any ratio) to the piece.
+Sizes are automatic: every view follows each image's real proportions, uncropped. To force a shape, add `w: 3, h: 4,`.
 
-`alt` describes the image for people who can't see it: say what's in the picture, in one sentence.
+## 5. “Currently” cards (About page)
 
-## 5. Other common edits
+File: `src/content/currently.ts`. One card at a time, changing **every Monday and Thursday at midnight, Montreal time**.
+Everyone sees the same card. Cards that have waited longest are favoured; a card never returns within about 40 weeks.
+
+- **Add a card:** add a line, e.g. `{ text: "Shooting the first snow." },`
+- **Seasonal card:** add `season: "winter"` (or `"spring"`, `"summer"`, `"fall"`). Winter = Dec–Feb, spring = Mar–May, summer = Jun–Aug, fall = Sep–Nov.
+- **Event card:** add `window: ["06-17", "06-24"]` (month-day, from → to). Event cards take priority during their window.
+- **Retire a card:** delete its line.
+
+## 6. Other common edits
 
 | What | Where |
 |---|---|
@@ -92,29 +86,28 @@ To force a different shape, add `w: 3, h: 4,` (any ratio) to the piece.
 | Social links | `src/content/site.ts`, list `SOCIAL` (`url: null` hides one) |
 | Earlier projects | `src/content/site.ts`, list `ARCHIVE` + images in `public/images/archive/` |
 | CV | upload `public/cv/christophe-nguyen-cv.pdf` — the download buttons appear automatically |
-| Portrait | upload `public/images/portrait.jpg` |
+| Portrait | replace `public/images/portrait.jpg` (4:5, ideally 1600 × 2000 px or more) |
+| Portrait description (alt text) | `src/content/site.ts`, `ABOUT.portraitAlt` |
 
-## 6. Design and motion settings
+## 7. Design and motion settings
 
 - Design system (colours, grid, glass): `src/app/globals.css`
-- v0.6+ additions (headline motion, warmth, deep tone, sheets, timeline line, Playground proportions, socials): `src/app/v06.css`
-- Ink engine: `src/lib/ink.ts` — settings at the top (`CFG`, `RED` for the rare red drop, `RED_CAP` for its strength)
-- Ink level per section: `data-ink="clear | cloud | deep"` on each section.
-  The deep mid-tone is painted by the section itself (`v06.css`, “deep tone”), so it always sits flush with its border.
-- “Path so far” line: `src/components/PathProgress.tsx`. It runs from the first bullet to the last, starts filling when
-  the first bullet passes 70 % of the screen, and is complete before “Let's connect” slides over the timeline.
-- Overlapping sections: the `data-sheet` attribute.
-  Homepage (`src/app/page.tsx`): on Work and About. About page (`src/app/about/page.tsx`): on the story and “Path so far” sections. Every page: on Let's connect (`src/components/Contact.tsx`).
-  A sheet slides over the section just before it. **To switch the effect off**, delete `data-sheet` from those places — everything else keeps working.
+- v0.6+ additions (headline motion, warmth, deep tone, sheets, timeline line, Playground, socials, icons, featured case, red pen, Belgium → Canada line, Currently card): `src/app/v06.css`
+- **Icons:** `src/components/BrandIcons.tsx` — built from the logo's geometry; the red triangle points forward wherever it makes sense.
+- **Red pen:** `src/components/RedPen.tsx` — a hand-drawn mark on something chosen. Rule: at most one per section.
+- **Belgium → Canada line:** `src/components/Journey.tsx`
+- Ink engine: `src/lib/ink.ts` — settings at the top (`CFG`, `RED`, `RED_CAP`)
+- Overlapping sections: the `data-sheet` attribute (homepage: Work and About; About page: story and Path so far; every page: Let's connect).
+  **To switch the effect off**, delete `data-sheet` from those places.
 
-## 7. Installing a new version I send you
+## 8. Installing a new version I send you
 
 1. Unzip the folder.
 2. On GitHub, open the repository's **main page** → **Add file → Upload files**.
-3. Drag in the **contents** of the unzipped folder (the `src` folder and `README.md`), not the folder itself. GitHub keeps the sub-folders and replaces files with the same name.
+3. Drag in the **contents** of the unzipped folder (`src`, `public` and `README.md`), not the folder itself. GitHub keeps the sub-folders and replaces files with the same name.
 4. **Commit changes**. Vercel rebuilds in 1–2 minutes.
 
-## 8. At launch only
+## 9. At launch only
 
 In Vercel → Settings → Environment Variables (Production):
 `NEXT_PUBLIC_ALLOW_INDEXING=true` and `NEXT_PUBLIC_SITE_URL=https://christophenguyen.com`.

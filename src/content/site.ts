@@ -1,7 +1,7 @@
 /**
- * Site copy. Source of truth: copydeck “christophenguyen.com — Homepage, rework v4”.
- * IDs in comments (e.g. 2.1) point to copydeck rows. Do not rewrite approved copy here;
- * change the copydeck first, then this file.
+ * Site copy. Source of truth: copydeck “christophenguyen.com — Homepage, rework v4”
+ * plus the approved v1.0 copy review. IDs in comments (e.g. 2.1) point to copydeck rows.
+ * Do not rewrite approved copy here; change the copydeck first, then this file.
  */
 
 /**
@@ -48,7 +48,7 @@ export const HERO = {
   h1a: "Hi! I’m Christophe,", // 2.1
   h1b: "an Art Director specializing in UI/UX and design systems.", // 2.2 (v0.6: “Art Director” in the H1)
   lede: "I turn complex content into clear, on-brand digital experiences.", // 2.3
-  body: "Based in Montreal, I’ve spent more than 15 years taking brands from concept to production. Today, I’m a Senior Digital Art Director at Ogilvy, where I lead digital projects for international pharmaceutical and healthcare brands.", // 2.4 (v0.9: title at Ogilvy)
+  body: "Montreal-based, 15+ years in design. I’m a Senior Digital Art Director at Ogilvy, leading digital projects for international pharmaceutical and healthcare brands.", // 2.4 (v1.0 copy review)
   cta1: "Get in touch", // 2.5
   cta2: "Download my CV", // 2.6
 };
@@ -87,7 +87,7 @@ export type NdaCase = {
   category: string;
   metric: string;
   metricText: string;
-  /** Kept for your own tracking (outcome vs size of the work). v0.9: no longer shown on the cards. */
+  /** Kept for your own tracking (outcome vs size of the work). Not shown on the site since v0.9. */
   kind: MetricKind;
   deliverable: string;
   description: string;
@@ -100,25 +100,15 @@ export type NdaCase = {
 export const WORK = {
   h2: "Recent work under NDA", // 4.15
   intro:
-    "Most of my recent work is for pharmaceutical and healthcare brands and can’t be shown publicly. Here are six examples, with brands kept confidential.", // 4.16
+    "Most of my recent work is for pharmaceutical and healthcare brands, under NDA. Here are six projects, brand names removed.", // 4.16 (v1.0 copy review)
   closing: "Detailed walkthroughs are available on request.", // 4.21a
   cta: "Get in touch", // 4.21
 };
 
 // 4.17 – 4.20c. Category labels are typed in sentence case; caps are CSS.
+// The FIRST case is the featured one (larger card, red-pen circle on its figure). v1.0: Haematology.
 // To add a case: copy one block below, paste it where it should appear, and edit it (see README).
 export const NDA_CASES: NdaCase[] = [
-  {
-    id: "oncology",
-    category: "Oncology screening campaign",
-    metric: "56%",
-    metricText: "lower cost per pledge than 5 comparable league programs",
-    kind: "Result",
-    deliverable: "Pledge campaign for a pro sports league partnership",
-    description: "A pledge form and live team leaderboard that turned fan rivalry into cancer-screening pledges.",
-    approved: false,
-    note: "Copydeck 4.17: confirm the campaign result can be shared publicly (PRD OQ2).",
-  },
   {
     id: "haematology",
     category: "Haematology brand",
@@ -129,6 +119,17 @@ export const NDA_CASES: NdaCase[] = [
     description: "70+ screens of clinical trial data organized into 2 patient-type paths, with headline results visible at a glance.",
     demo: "/demos/two-click-map",
     approved: true,
+  },
+  {
+    id: "oncology",
+    category: "Oncology screening campaign",
+    metric: "56%",
+    metricText: "lower cost per pledge than 5 comparable league programs",
+    kind: "Result",
+    deliverable: "Pledge campaign for a pro sports league partnership",
+    description: "A pledge form and live team leaderboard that turned fan rivalry into cancer-screening pledges.",
+    approved: false,
+    note: "Copydeck 4.17: confirm the campaign result can be shared publicly (PRD OQ2).",
   },
   {
     id: "vaccine",
@@ -177,10 +178,11 @@ export const NDA_CASES: NdaCase[] = [
 
 export const ABOUT = {
   h2: "Behind the designs", // 5.2
-  portraitAlt: "Portrait of Christophe Nguyen, Senior Art Director in Montreal", // 5.1
+  portraitAlt: "Christophe Nguyen, arms crossed, in a dark knit sweater against warm wooden slats", // 5.1 (v1.0: describes the real photo)
   portraitCredit: "Photo: Yang Guo", // no longer displayed (v0.8)
   p1: "I’m a Senior Digital Art Director at Ogilvy in Montreal, where I lead digital projects for international pharmaceutical and healthcare brands. My path started in Liège, Belgium, in graphic design, web and 3D, and led me to UI/UX and design systems. I work in both French and English.", // 5.3 (v0.9: title at Ogilvy)
-  p2: "I thrive on collaborating with other creative minds to bring out the best in every project. I rely on open communication to understand my clients’ goals, and I enjoy sharing what I know, from training designers in Figma to setting shared design standards.", // 5.4
+  p2: "I do my best work early, in the room with strategy, copy and development. I want to know what a client is really trying to achieve before I design anything.", // 5.4 (v1.0 copy review, your edit)
+  p2b: "I also like passing on what I know: I’ve trained 12+ designers in Figma and set shared design standards across two agencies.", // 5.4b (v1.0 copy review, your edit)
   p3: "During my spare time, there’s a good chance you’ll find me practicing Muay Thai or exploring the world through my camera lens.", // 5.5
   cta: "Download my CV", // 5.6
 };
