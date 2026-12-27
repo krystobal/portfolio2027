@@ -10,6 +10,9 @@ import { hasAsset } from "@/lib/assets";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 
+/** v1.5: About teaser (options 1 + 2 + 6). Move to site.ts (ABOUT.teaser) if you prefer. */
+const TEASER = "Born in Belgium, based in Montreal since 2019. I make complicated health information feel simple, and spend my weekends sparring, shooting photos and exploring the city.";
+
 export const metadata = pageMeta({ path: "/" });
 
 /**
@@ -72,7 +75,7 @@ export default function Home() {
           <Portrait />
           <div className="about-copy glass">
             <h2 id="about-title"><Settle text={ABOUT.h2} /></h2>
-            <p className="rv">{ABOUT.teaser}</p>
+            <p className="rv">{TEASER}</p>
             <div className="btn-row">
               <Link href="/about" className="btn" data-cursor="Read">More about me<IconArrow /></Link>
             </div>
@@ -104,6 +107,16 @@ export default function Home() {
         </div>
       </section>
 
+
+      <section className="section pull" aria-label="Design principle" data-ink="cloud">
+
+        <div className="wrap">
+
+          <blockquote className="pull-q rv"><p>The best interface is the one nobody has to think about<span className="stop">.</span></p></blockquote>
+
+        </div>
+
+      </section>
       <section id="brands" className="section" aria-labelledby="brands-title" data-why={WHY.brands} data-ink="clear">
         <div className="wrap">
           <header className="sec-head"><h2 id="brands-title"><Settle text={BRANDS.h2} /></h2></header>
