@@ -1,7 +1,6 @@
 import { ABOUT, SITE } from "@/content/site";
 import { TIMELINE } from "@/content/playground";
 import { Portrait } from "@/components/Portrait";
-import { Icon } from "@/components/BrandIcons";
 import { Settle } from "@/components/Settle";
 import { Sheets } from "@/components/Sheets";
 import { PathProgress } from "@/components/PathProgress";
@@ -41,7 +40,7 @@ export default function About() {
               <p className="rv">{ABOUT.p2}</p>
               <p className="rv">{ABOUT.p2b}</p>
               <p className="rv">{ABOUT.p3}</p>
-              <div className="btn-row"><a href={SITE.cvPath} className="btn btn-primary" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{ABOUT.cta}</a></div>
+              <div className="btn-row"><a href={SITE.cvPath} className="btn btn-primary" download data-cursor="PDF" data-umami-event="cv_download">{ABOUT.cta}</a></div>
             </div>
           </div>
         </div>

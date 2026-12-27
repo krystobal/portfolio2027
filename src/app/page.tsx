@@ -36,7 +36,7 @@ export default function Home() {
             <p className="body">{HERO.body}</p>
             <div className="btn-row">
               <a href="#contact" className="btn btn-primary" data-cursor="Say hi">{HERO.cta1}<IconArrow /></a>
-              <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{HERO.cta2}</a>
+              <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download">{HERO.cta2}</a>
             </div>
           </div>
         </div>
