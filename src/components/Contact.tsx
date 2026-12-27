@@ -6,7 +6,7 @@ import { WHY } from "@/content/demos";
 // v0.6+ styles. Loaded here because this component appears on every page.
 import "@/app/v06.css";
 
-/** Contact CTA that closes every page. A deep-ink sheet. v1.0.1: no icon on the button. */
+/** Contact CTA that closes every page. A deep-ink sheet. No icon on the button (v1.0.1). */
 export function Contact() {
   return (
     <section id="contact" className="contact" aria-labelledby="contact-title" data-why={WHY.contact} data-ink="deep" data-sheet tabIndex={-1}>

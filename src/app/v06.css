@@ -1,17 +1,16 @@
 /* ==========================================================================
-   v0.6–v1.0 — headline motion, warmth, overlapping sheets, social links,
-   timeline progress, Playground proportions, consistency fixes,
-   brand icons, featured case, red pen, Belgium → Canada line, “Currently” card.
+   v0.6–v1.1 — headline motion, warmth, overlapping sheets, social links,
+   timeline progress, Playground proportions, consistency fixes, brand icons,
+   featured case, red pen, Belgium → Canada map, “Currently” card, portrait treatment.
    Loaded after globals.css (imported by components/Contact.tsx, which is on every page).
    These rules are intentionally outside @layer so they take precedence over globals.css.
    ========================================================================== */
 
-:root { --signal-ink: #ff5a3c; }                       /* red for small text on dark (≥ 4.5:1) */
+:root { --signal-ink: #ff5a3c; }
 :root[data-theme="light"] { --signal-ink: #c81e0a; }
 
 /* ---------------------------------------------------- headline motion -- */
 .sec-head h2, .about-copy h2, .split-h, .decision > h2, .page-head h1, .demo-head h1 { animation: none; }
-
 .settle .sw {
   display: inline-block;
   padding-block: .14em .22em; margin-block: -.14em -.22em;
@@ -23,11 +22,8 @@
   animation-delay: calc(var(--i, 0) * 65ms);
 }
 .settle[data-in] .sw { animation-play-state: running; }
-@keyframes settle {
-  from { translate: 0 -12px; -webkit-mask-position: 0 100%; mask-position: 0 100%; }
-}
+@keyframes settle { from { translate: 0 -12px; -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
 .settle .stop { color: var(--signal); }
-
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .settle .sw { animation: none !important; -webkit-mask-image: none; mask-image: none; }
 }
@@ -52,7 +48,6 @@
 }
 .site-footer ul:not(.socials) a:hover, .prose a:hover { text-decoration: none; background-size: 100% 1.5px; }
 .email-line a { transition: border-color .3s; }
-
 .case:hover, .case:focus-within { border-color: color-mix(in oklab, var(--signal) 55%, var(--line-strong)); }
 .brands li { transition: color .3s; }
 .brands li:hover { color: var(--signal-ink); }
@@ -106,23 +101,18 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 .site-footer .socials-foot a:hover span { background-size: 100% 1.5px; }
 .site-footer .socials-foot svg { width: 16px; height: 16px; }
 
-/* ============================================================ v1.0 ===== */
-
 /* ------------------------------------------------------------- icons -- */
 .bicon { flex: none; display: inline-block; vertical-align: middle; overflow: visible; }
 .btn .bicon { margin-inline: -.15em .05em; }
-/* case category: icon replaces nothing, sits before the label */
 .case h3 { display: flex; align-items: center; gap: .6rem; }
 .case h3 .bicon { color: var(--fg); }
 .demo-cat { display: flex; align-items: center; gap: .6rem; }
 .demo-cat::before { display: none; }
 .demo-cat .bicon { color: var(--fg); }
-/* services: the icon takes the place of the short red stroke */
 .service .svc-icon { display: block; margin-bottom: 1.1rem; color: var(--fg); }
 .service:has(.svc-icon) h3::before { display: none; }
 
 /* ------------------------------------------------------ featured case -- */
-/* figures scale with their card, so long ones (“19 / 19”) never overflow */
 .cases .case { container-type: inline-size; }
 .cases .case .metric { font-size: min(clamp(4rem, 2rem + 5vw, 8rem), 24cqi); }
 @media (min-width: 1280px) {
@@ -132,9 +122,7 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
   .case-featured .case-desc { font-size: var(--step-1); line-height: 1.45; max-width: 30em; }
   .case-featured .case-actions { margin-top: 1.5rem; }
 }
-@media (min-width: 640px) and (max-width: 1279px) {
-  .cases .case-featured { grid-column: 1 / -1; }
-}
+@media (min-width: 640px) and (max-width: 1279px) { .cases .case-featured { grid-column: 1 / -1; } }
 
 /* ------------------------------------------------------------ red pen -- */
 .redpen { position: relative; display: inline-block; }
@@ -145,6 +133,26 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 .redpen[data-in] path { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce), (scripting: none) { .redpen path { stroke-dashoffset: 0; transition: none; } }
 
+/* ------------------------------------------------- portrait treatment -- */
+/* v1.1: warm duotone + fine grain so the 800 × 1000 photo’s softness reads as print texture.
+   Colour returns on hover (mouse only). The frame never grows past 36rem, so the photo is
+   never enlarged far beyond its pixels. */
+.portrait { max-width: 36rem; }
+.portrait-frame img { filter: grayscale(1) contrast(1.08) brightness(.97); transition: filter .7s ease; }
+.pf-tint, .pf-grain { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.pf-tint { background: #b48a63; mix-blend-mode: color; opacity: .32; transition: opacity .7s ease; }
+.pf-grain {
+  opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .portrait-frame:hover img { filter: none; }
+  .portrait-frame:hover .pf-tint { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .portrait-frame img, .pf-tint { transition: none; } }
+@media (forced-colors: active) { .pf-tint, .pf-grain { display: none; } }
+
 /* ------------------------------------------- About: right column -- */
 .about-story { align-items: stretch; }
 @media (min-width: 1024px) { .about-story > .portrait { align-self: center; } }
@@ -152,17 +160,17 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 @media (min-width: 1024px) { .grid > .about-side { grid-column: 7 / -1; } }
 .about-side .about-copy { margin: 0; }
 
-/* Belgium → Canada */
+/* Belgium → Canada map (v1.1) */
 .journey { margin: 0; }
-.journey svg { display: block; width: 100%; height: auto; max-height: 15rem; overflow: visible; }
-.journey path { fill: none; stroke-linecap: round; }
-.journey-ghost { stroke: var(--line); stroke-width: 2; stroke-dasharray: .006 .012; }
-.journey-line { stroke: var(--fg); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.journey svg { display: block; width: 100%; height: auto; overflow: visible; border-radius: var(--r-m); }
+.journey .journey-grat { fill: none; stroke: color-mix(in oklab, var(--fg) 10%, transparent); stroke-width: 1; }
+.journey .journey-land { fill: color-mix(in oklab, var(--fg) 7%, transparent); stroke: color-mix(in oklab, var(--fg) 42%, transparent); stroke-width: 1.1; stroke-linejoin: round; }
+.journey .journey-line { fill: none; stroke: var(--fg); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .journey svg[data-live] .journey-line { stroke-dashoffset: calc(1 - var(--p, 0)); }
-.journey-start { fill: var(--fg); }
-.journey .journey-end { fill: var(--signal); stroke: var(--signal); stroke-width: 3; stroke-linejoin: round; transition: opacity .4s, translate .5s cubic-bezier(.3, 1.4, .5, 1); }
+.journey .journey-start { fill: var(--fg); }
+.journey .journey-end { fill: var(--signal); stroke: var(--signal); stroke-width: 3; stroke-linejoin: round; transition: opacity .4s; }
 .journey svg[data-live] .journey-end { opacity: clamp(0, calc((var(--p, 0) - .94) * 20), 1); }
-.journey-label { fill: var(--muted); font: 500 15px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.journey .journey-label { fill: var(--muted); font: 500 17px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
 
 /* Currently */
 .currently { display: grid; gap: .55rem; padding: clamp(1.1rem, .9rem + .8vw, 1.8rem); border-radius: var(--r-m); }
@@ -173,6 +181,6 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 @media (forced-colors: active) {
   .eyebrow::before, .service h3::before { background: CanvasText; }
   .socials a { border-color: CanvasText; }
-  .bicon-tri, .journey-end { fill: CanvasText; stroke: CanvasText; }
+  .bicon-tri, .journey .journey-end { fill: CanvasText; stroke: CanvasText; }
   .redpen > svg { stroke: CanvasText; }
 }

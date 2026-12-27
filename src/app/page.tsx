@@ -15,7 +15,7 @@ export const metadata = pageMeta({ path: "/" });
 /**
  * Ink rhythm: cloud → clear → cloud → deep → clear → deep (contact, in the layout).
  * Sheets (data-sheet): Work slides over the hero, About over Services, Let’s connect over Brands.
- * v1.0: icons on services, featured first case (red-pen circle), CV icon.
+ * v1.1: the About section is a short teaser; the full story lives on the About page.
  */
 export default function Home() {
   const cv = hasAsset(SITE.cvPath);
@@ -81,10 +81,7 @@ export default function Home() {
           <Portrait />
           <div className="about-copy glass">
             <h2 id="about-title"><Settle text={ABOUT.h2} /></h2>
-            <p className="rv">{ABOUT.p1}</p>
-            <p className="rv">{ABOUT.p2}</p>
-            <p className="rv">{ABOUT.p2b}</p>
-            <p className="rv">{ABOUT.p3}</p>
+            <p className="rv">{ABOUT.teaser}</p>
             <div className="btn-row">
               <Link href="/about" className="btn" data-cursor="Read">More about me<IconArrow /></Link>
               {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{ABOUT.cta}</a>}

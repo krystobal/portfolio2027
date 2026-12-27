@@ -15,8 +15,7 @@ export const metadata = pageMeta({ title: "About", path: "/about", description: 
 /**
  * Ink rhythm: cloud → deep → clear → deep (contact, in the layout).
  * Sheets: the story slides over the intro, Path so far over the story, Let’s connect over Path so far.
- * v1.0: the right column holds the Belgium → Canada line, the story and the “Currently” card,
- * so the space beside the portrait is used at every screen width.
+ * v1.1: own intro (not the homepage teaser), real Belgium → Canada map.
  */
 export default function About() {
   const cv = hasAsset(SITE.cvPath);
@@ -28,7 +27,7 @@ export default function About() {
         <div className="wrap">
           <p className="eyebrow">About</p>
           <h1 id="about-h1"><Settle text={ABOUT.h2} /></h1>
-          <p>{ABOUT.p1}</p>
+          <p>{ABOUT.intro}</p>
         </div>
       </section>
 
