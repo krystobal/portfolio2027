@@ -13,7 +13,7 @@ import Link from "next/link";
 export const metadata = pageMeta({ path: "/" });
 
 /**
- * Ink rhythm: cloud → clear → cloud → deep → clear → deep (contact, in the layout).
+ * Ink rhythm (v1.3): cloud → clear → clear (quote) → deep (about) → cloud (services) → clear → deep (contact, in the layout).
  * Sheets (data-sheet): Work slides over the hero, About over Services, Let’s connect over Brands.
  * v1.1: the About section is a short teaser; the full story lives on the About page.
  */
@@ -57,23 +57,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services} data-ink="cloud">
+      <section className="section pull" aria-label="Design principle" data-ink="clear">
+
         <div className="wrap">
-          <header className="sec-head">
-            <h2 id="services-title"><Settle text={SERVICES.h2} /></h2>
-            <p className="rv">{SERVICES.intro}</p>
-          </header>
-          <div className="services rv-stagger">
-            {SERVICES.items.map((s) => (
-              <article key={s.title} className="service">
-                {SERVICE_ICON[s.title] && <Icon name={SERVICE_ICON[s.title]} size={44} className="bicon svc-icon" />}
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <ul role="list">{s.list.map((l) => <li key={l}>{l}</li>)}</ul>
-              </article>
-            ))}
-          </div>
+
+          <blockquote className="pull-q rv"><p>Clarity is a design decision<span className="stop">.</span></p></blockquote>
+
         </div>
+
       </section>
 
       <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about} data-ink="deep" data-sheet>
@@ -85,6 +76,30 @@ export default function Home() {
             <div className="btn-row">
               <Link href="/about" className="btn" data-cursor="Read">More about me<IconArrow /></Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services} data-ink="cloud">
+        <div className="wrap">
+          <header className="sec-head">
+            <h2 id="services-title"><Settle text={SERVICES.h2} /></h2>
+            <p className="rv">{SERVICES.intro}</p>
+          </header>
+          <div className="services rv-stagger">
+            {SERVICES.items.map((s) => (
+              <article key={s.title} className="service glass">
+                <details>
+                  <summary>
+                    {SERVICE_ICON[s.title] && <Icon name={SERVICE_ICON[s.title]} size={40} className="bicon svc-icon" />}
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
+                    <span className="svc-more" aria-hidden="true">+</span>
+                  </summary>
+                  <ul role="list">{s.list.map((l) => <li key={l}>{l}</li>)}</ul>
+                </details>
+              </article>
+            ))}
           </div>
         </div>
       </section>

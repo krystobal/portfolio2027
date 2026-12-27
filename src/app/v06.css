@@ -212,3 +212,22 @@ html.sheets-on .page-head[data-covered] { position: relative; }
 html:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 82%, #000); }
 :root[data-theme="light"]:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 78%, var(--sand)); }
 html:not(.ink-live) [data-ink="cloud"] { background-color: color-mix(in oklab, var(--bg) 94%, var(--sand)); }
+
+/* v1.3: compact services (4b): 4-up cards, tap to expand the list */
+.services { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--gutter); align-items: start; }
+@media (min-width: 1280px) { .services { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.service.glass { border-radius: var(--r-m); padding: clamp(1.25rem, 1rem + 1vw, 2rem); }
+.service summary { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; cursor: pointer; border-radius: var(--r-s); }
+.service summary::-webkit-details-marker { display: none; }
+.service summary > .svc-icon, .service summary > h3, .service summary > p { grid-column: 1; }
+.service summary > h3 { font-size: var(--step-1); margin: .4rem 0 .2rem; }
+.service summary > h3::before { display: none; }
+.service summary > p { margin: 0; font-size: .95em; }
+.svc-more { grid-column: 2; grid-row: 1; align-self: start; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 1.1rem; line-height: 1; transition: rotate var(--dur-base) var(--ease-out-soft), border-color var(--dur-base); }
+.service summary:hover .svc-more { border-color: var(--signal); }
+.service details[open] .svc-more { rotate: 45deg; }
+.service details ul { margin-top: 1rem; }
+/* v1.3: pull quote */
+.section.pull { padding-block: clamp(3.5rem, 2.5rem + 4vw, 9rem); }
+.pull-q p { font-size: var(--step-4); font-weight: 800; letter-spacing: var(--track-display); line-height: var(--lh-display); max-width: 18ch; text-wrap: balance; }
+.pull-q .stop { color: var(--signal); }
