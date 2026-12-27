@@ -129,8 +129,8 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
   .case-featured > .case-actions { grid-area: a; align-self: end; padding-top: 0; }
   .cases .case-featured .metric { font-size: min(clamp(6rem, 2rem + 7vw, 12rem), 26cqi); margin-block: .1em; }
   .case-featured .metric-text { font-size: var(--step-1); }
-  .case-featured .case-desc { font-size: var(--step-0); line-height: 1.5; max-width: 34em; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
-  .case-featured .case-desc { -webkit-line-clamp: 4; }
+  .case-featured .case-desc { font-size: var(--step-0); line-height: 1.5; max-width: 34em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  
 }
 @media (min-width: 640px) and (max-width: 1279px) { .cases .case-featured { grid-column: 1 / -1; } }
 
@@ -170,15 +170,14 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 @media (min-width: 1024px) { .grid > .about-side { grid-column: 7 / -1; } }
 .about-side .about-copy { margin: 0; }
 
-/* v1.2: portrait column. Photo and text are held together (capped block, centred);
-   the photo sits on the inner edge, close to the text it looks toward. */
+/* v1.2: portrait column. Photo and text held together (capped block, centred); photo on the inner edge. */
 .wrap.about-teaser { max-width: min(var(--wrap), 120rem); }
 .about-left { display: grid; gap: clamp(1.25rem, 1rem + 1vw, 2rem); align-content: center; justify-items: end; }
 .about-left > * { width: 100%; max-width: 36rem; }
 @media (min-width: 640px) { .grid > .about-left { grid-column: 1 / 6; } }
 @media (max-width: 1023.98px) { .about-left { justify-items: start; } }
 @media (min-width: 1024px) { .about-teaser > .portrait { justify-self: end; width: 100%; } }
-/* v1.2: no dimming "shadow" under the About description (same fix as Home: the page head is not a covered sheet). */
+/* v1.2: no dimming "shadow" under the About description */
 html.sheets-on .page-head[data-covered]::after { display: none; }
 html.sheets-on .page-head[data-covered] { position: relative; }
 /* Belgium → Canada map (v1.1) */
@@ -205,3 +204,11 @@ html.sheets-on .page-head[data-covered] { position: relative; }
   .bicon-tri, .journey .journey-end { fill: CanvasText; stroke: CanvasText; }
   .redpen > svg { stroke: CanvasText; }
 }
+
+/* v1.3: featured metric marker, the logo's red triangle (replaces the red-pen circle) */
+.metric-mark { display: inline-block; width: .16em; height: .32em; margin-right: .12em; vertical-align: .22em; background: var(--signal); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+@media (forced-colors: active) { .metric-mark { background: CanvasText; } }
+/* v1.3: visible tone rhythm without the live ink (older phones, reduced motion) */
+html:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 82%, #000); }
+:root[data-theme="light"]:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 78%, var(--sand)); }
+html:not(.ink-live) [data-ink="cloud"] { background-color: color-mix(in oklab, var(--bg) 94%, var(--sand)); }

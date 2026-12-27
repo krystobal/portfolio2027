@@ -84,7 +84,6 @@ export default function Home() {
             <p className="rv">{ABOUT.teaser}</p>
             <div className="btn-row">
               <Link href="/about" className="btn" data-cursor="Read">More about me<IconArrow /></Link>
-              {cv && <a href={SITE.cvPath} className="btn" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{ABOUT.cta}</a>}
             </div>
           </div>
         </div>

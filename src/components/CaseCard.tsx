@@ -3,9 +3,8 @@ import type { NdaCase } from "@/content/site";
 import { CountUp } from "./CountUp";
 import { DEMOS } from "@/content/demos";
 import { CASE_ICON, Icon } from "./BrandIcons";
-import { RedPen } from "./RedPen";
 
-/** v1.0: category icon, no Result/Scope tag, optional featured layout with the red-pen circle. */
+/** v1.0: category icon, no Result/Scope tag, optional featured layout with the red triangle marker (v1.3). */
 export function CaseCard({ c, featured = false }: { c: NdaCase; featured?: boolean }) {
   const demo = c.demo ? DEMOS.find((d) => `/demos/${d.slug}` === c.demo) : undefined;
   const icon = CASE_ICON[c.id];
@@ -14,7 +13,7 @@ export function CaseCard({ c, featured = false }: { c: NdaCase; featured?: boole
     <article className={`case glass${featured ? " case-featured" : ""}`} aria-labelledby={`case-${c.id}`}>
       <h3 id={`case-${c.id}`}>{icon && <Icon name={icon} size="1.6em" />}<span>{c.category}</span></h3>
       <p className="metric" style={{ viewTransitionName: `metric-${c.id}` }}>
-        {featured ? <RedPen>{metric}</RedPen> : metric}
+        {featured && <span className="metric-mark" aria-hidden="true" />}{metric}
       </p>
       <p className="metric-text">{c.metricText}</p>
       <p className="case-deliv">{c.deliverable}</p>
