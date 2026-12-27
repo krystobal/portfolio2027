@@ -33,7 +33,10 @@ export default function About() {
 
       <section className="section" aria-label="Portrait and story" data-ink="deep" data-sheet>
         <div className="wrap grid about-teaser about-story">
-          <Portrait priority />
+          <div className="about-left">
+            <Portrait priority />
+            <Currently />
+          </div>
           <div className="about-side">
             <Journey />
             <div className="about-copy glass">
@@ -42,7 +45,6 @@ export default function About() {
               <p className="rv">{ABOUT.p3}</p>
               {cv && <div className="btn-row"><a href={SITE.cvPath} className="btn btn-primary" download data-cursor="PDF" data-umami-event="cv_download"><Icon name="cv" size="1.35em" />{ABOUT.cta}</a></div>}
             </div>
-            <Currently />
           </div>
         </div>
       </section>
