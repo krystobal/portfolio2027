@@ -5,7 +5,8 @@
  * 1. Upload the image to public/playground/ (for example public/playground/montreal-fog.jpg).
  * 2. Copy the example block inside REAL_PIECES below, remove the // in front of each line,
  *    and fill it in. Pieces appear in the order of this list.
- * As soon as REAL_PIECES contains at least one piece, the placeholders disappear.
+ * v2.2: real pieces show first, followed by the placeholders. To hide the placeholders later,
+ *    set SHOW_PLACEHOLDERS to false.
  *
  * Sizes are automatic: the site reads each image’s real proportions when it builds, and every
  * view (Canvas, Grid, viewer) follows them, uncropped. Only set w / h to override.
@@ -20,6 +21,8 @@ export type PlaygroundItem = {
   hue: number;
   src?: string;
   alt?: string;
+  /** Optional: a live link (apps, sites). Shows an “Open” button in the viewer. */
+  href?: string;
   /** Optional override of the proportions (e.g. w: 3, h: 4 = portrait). Leave out for real images. */
   w?: number;
   h?: number;
@@ -27,12 +30,21 @@ export type PlaygroundItem = {
   width?: number;
   height?: number;
 };
-
 /** Width ÷ height used by every view: override (w/h) → real image size → 4:5. */
 export const ratioOf = (it: PlaygroundItem) =>
   it.w && it.h ? it.w / it.h : it.width && it.height ? it.width / it.height : 4 / 5;
-
 const REAL_PIECES: PlaygroundItem[] = [
+  {
+    id: "hypotatic",
+    title: "Hypotatic",
+    kind: "Code",
+    caption: "Friendly bets and challenges",
+    src: "/playground/hypotatic.png",
+    alt: "Hypotatic home screen: a potato mascot holding a banknote above the headline “Friendly bets, no account or hassle”, with buttons to create a group or join with a link or code",
+    href: "https://hypotatic.ai.studio/",
+    hue: 20,
+    placeholder: false,
+  },
   // {
   //   id: "montreal-fog",                       // unique, lowercase, no spaces
   //   title: "Montreal fog",
@@ -44,7 +56,7 @@ const REAL_PIECES: PlaygroundItem[] = [
   //   placeholder: false,
   // },
 ];
-
+const SHOW_PLACEHOLDERS = true;
 const kinds: PlaygroundItem["kind"][] = ["Photography", "Design", "Code"];
 const PLACEHOLDERS: PlaygroundItem[] = Array.from({ length: 14 }, (_, i) => {
   const kind = kinds[i % 3];
@@ -59,9 +71,7 @@ const PLACEHOLDERS: PlaygroundItem[] = Array.from({ length: 14 }, (_, i) => {
     h: [4, 3, 2, 3, 4, 3, 3][i % 7],
   };
 });
-
-export const PLAYGROUND: PlaygroundItem[] = REAL_PIECES.length ? REAL_PIECES : PLACEHOLDERS;
-
+export const PLAYGROUND: PlaygroundItem[] = SHOW_PLACEHOLDERS ? [...REAL_PIECES, ...PLACEHOLDERS] : REAL_PIECES;
 /**
  * About timeline (PRD §6.3), from “Christophe_Nguyen_CV_2026_Optimized_EN”.
  * Oldest first; Ogilvy closes the path. Education is intentionally left out.
