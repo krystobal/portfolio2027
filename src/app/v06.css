@@ -1,8 +1,7 @@
 /* ==========================================================================
-   Site additions (v0.6 → v2.0), consolidated in v2.0.
+   Site additions (v0.6 → v2.1), consolidated in v2.0.
    Loaded from app/layout.tsx right after globals.css. Intentionally outside @layer,
    so these rules take precedence over the design system in globals.css.
-   One rule per decision: earlier patch layers (v1.1–v1.8) are merged here.
    ========================================================================== */
 
 :root { --signal-ink: #ff5a3c; }
@@ -44,6 +43,9 @@
   transition: background-size .35s cubic-bezier(.2, .9, .3, 1);
 }
 .site-footer ul:not(.socials) a:hover, .prose a:hover { text-decoration: none; background-size: 100% 1.5px; }
+/* Inline text link (Archive intro): underlined in red, thicker on hover. */
+.inline-link { color: var(--fg); text-decoration: none; background: linear-gradient(var(--signal), var(--signal)) 0 100% / 100% 1.5px no-repeat; transition: background-size .35s var(--ease-out-soft); }
+.inline-link:hover { background-size: 100% 3px; }
 .email-line a { transition: border-color .3s; }
 .case:hover, .case:focus-within { border-color: color-mix(in oklab, var(--signal) 55%, var(--line-strong)); }
 .brands li { transition: color .3s; }
@@ -60,16 +62,14 @@ dialog.glass:modal { position: fixed; }
 .demo-head .tag { display: none; }
 
 /* ---------------------------------------------------------- ink tones -- */
-/* Live ink: a strong mid-tone behind "deep" sections. */
 html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 /* Without the live ink (older phones, reduced motion, no WebGL): solid tones keep the rhythm visible. */
 html:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 82%, #000); }
 :root[data-theme="light"]:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 78%, var(--sand)); }
 html:not(.ink-live) [data-ink="cloud"] { background-color: color-mix(in oklab, var(--bg) 94%, var(--sand)); }
 
-/* ------------------------------------------- performance (v2.0) -- */
-/* Without the live ink there is nothing moving behind the glass, so the costly blur is swapped
-   for a solid tint that looks the same, and the full-screen grain (repainted on every scroll) is off. */
+/* ------------------------------------------------------- performance -- */
+/* Without the live ink, the costly glass blur becomes a solid tint and the full-screen grain is off. */
 html:not(.ink-live) .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in oklab, var(--glass-tint) 90%, var(--fg) 4%); }
 html:not(.ink-live) .grain { display: none; }
 
@@ -80,7 +80,6 @@ html:not(.ink-live) .grain { display: none; }
   html.sheets-on [data-covered][data-hidden] { visibility: hidden; }
   html.sheets-on [data-covered]::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--bg); opacity: calc(var(--cov, 0) * .55); will-change: opacity; }
   html.sheets-on:not(.ink-live) [data-sheet][data-ink="clear"] { background-color: var(--bg); }
-  /* The page head is never dimmed (removes the "shadow" under page introductions). */
   html.sheets-on .page-head[data-covered] { position: relative; }
   html.sheets-on .page-head[data-covered]::after { display: none; }
 }
@@ -119,7 +118,6 @@ html:not(.ink-live) .grain { display: none; }
 .demo-cat::before { display: none; }
 
 /* ---------------------------------------------------------- case cards -- */
-/* Compact cards: category, number, one line, deliverable, text links. */
 .cases .case { gap: .55rem; padding: clamp(1.1rem, .9rem + .9vw, 2rem); }
 .cases .case .metric { font-size: min(clamp(3.2rem, 1.8rem + 4vw, 6.4rem), 20cqi); margin-block: .1em 0; }
 .case .metric-text { max-width: 30ch; }
@@ -134,8 +132,8 @@ html:not(.ink-live) .grain { display: none; }
 .case-link:hover { background-size: 100% 1.5px; }
 .case-link .case-arrow { display: inline-block; margin-left: .3em; transition: translate var(--dur-base) var(--ease-out-soft); }
 .case-link:hover .case-arrow { translate: 3px 0; }
-/* Featured card: the logo's red triangle before the number. */
-.metric-mark { display: inline-block; width: .16em; height: .32em; margin-right: .12em; vertical-align: .22em; background: var(--signal); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+/* Featured card: the number in the brand red (the light theme uses the darker, accessible red). */
+.cases .case-featured .metric { color: var(--signal-text); }
 @media (min-width: 640px) and (max-width: 1279px) { .cases .case-featured { grid-column: 1 / -1; } }
 @media (min-width: 1280px) {
   .cases .case-featured {
@@ -152,9 +150,9 @@ html:not(.ink-live) .grain { display: none; }
 }
 
 /* ------------------------------------------------------------ services -- */
-/* Four compact cards; the + opens the list. Titles stay outside the toggle (real headings). */
 .services { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--gutter); align-items: start; }
-@media (min-width: 1280px) { .services { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Desktop: four cards in one row, all the same height. */
+@media (min-width: 1280px) { .services { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; } }
 .service.glass { position: relative; border-radius: var(--r-m); padding: clamp(1.25rem, 1rem + 1vw, 2rem); }
 .service .svc-icon { display: block; margin-bottom: .8rem; color: var(--fg); }
 .service h3 { font-size: var(--step-1); margin: 0 3rem .3rem 0; }
@@ -172,8 +170,6 @@ html:not(.ink-live) .grain { display: none; }
 .pull-q .stop { color: var(--signal); }
 
 /* ------------------------------------------------------------ portrait -- */
-/* Warm duotone + fine grain, so the 800 × 1000 photo's softness reads as print texture.
-   Colour returns on hover (mouse only). Never wider than 36rem. */
 .portrait { max-width: 36rem; }
 .portrait-frame img { filter: grayscale(1) contrast(1.08) brightness(.97); transition: filter .7s ease; }
 .pf-tint, .pf-grain { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
@@ -189,7 +185,6 @@ html:not(.ink-live) .grain { display: none; }
 @media (prefers-reduced-motion: reduce) { .portrait-frame img, .pf-tint { transition: none; } }
 
 /* --------------------------------------------------------- about layout -- */
-/* Photo and text are held together in a capped, centred block; the photo sits on the inner edge. */
 .wrap.about-teaser { max-width: min(var(--wrap), 120rem); }
 @media (min-width: 1024px) { .about-teaser > .portrait { justify-self: end; width: 100%; } }
 .about-story { align-items: stretch; }
@@ -221,7 +216,7 @@ html:not(.ink-live) .grain { display: none; }
 
 /* ------------------------------------------------------ high contrast -- */
 @media (forced-colors: active) {
-  .eyebrow::before, .metric-mark { background: CanvasText; }
+  .eyebrow::before { background: CanvasText; }
   .socials a, .svc-more { border-color: CanvasText; }
   .bicon-tri, .journey .journey-end { fill: CanvasText; stroke: CanvasText; }
   .pf-tint, .pf-grain { display: none; }

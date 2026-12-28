@@ -197,7 +197,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("pointerdown", unlock, { capture: true, once: true });
   window.addEventListener("keydown", unlock, { capture: true, once: true });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopMusic(0.8);
+    if (document.hidden) { stopMusic(0.01); ctx?.suspend(); }
     else if (soundEnabled() && hasActivation()) startMusic();
   });
 }
