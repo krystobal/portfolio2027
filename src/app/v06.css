@@ -221,3 +221,16 @@ html:not(.ink-live) .grain { display: none; }
   .bicon-tri, .journey .journey-end { fill: CanvasText; stroke: CanvasText; }
   .pf-tint, .pf-grain { display: none; }
 }
+
+/* ------------------------------------------- v2.7: pull quotes -- */
+/* Homepage quotes, right-aligned (the red full stop stays at the end). */
+.pull-q p { margin-left: auto; text-align: right; }
+
+/* ------------------------------------- v2.7: services, desktop -- */
+/* Cards open one at a time. Equal collapsed height comes from fixed text
+   areas, not from stretching, so opening one card no longer resizes the others. */
+@media (min-width: 1280px) {
+  .services { align-items: start; }
+  .service h3 { margin-right: 0; }
+  .service > p { min-height: 5lh; }
+}
