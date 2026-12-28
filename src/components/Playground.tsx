@@ -6,6 +6,7 @@ import { IconArrow, IconClose } from "./Icons";
 import { play } from "@/lib/sound";
 import { announce } from "@/lib/announce";
 import { track } from "@/lib/track";
+import "./playground-legibility.css";
 
 type Mode = "canvas" | "grid" | "list";
 const MODES: { id: Mode; label: string }[] = [
@@ -33,6 +34,18 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const viewer = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+  // Canvas only: real pieces get a fresh random order on every page load (placeholders stay last).
+  // Shuffled after mount so server and client render the same first frame (no hydration mismatch).
+  // Grid and List keep the content order, so reading and Tab order stay predictable.
+  const [canvasItems, setCanvasItems] = useState(items);
+  useEffect(() => {
+    const real = items.filter((p) => !p.placeholder);
+    for (let i = real.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [real[i], real[j]] = [real[j], real[i]];
+    }
+    setCanvasItems([...real, ...items.filter((p) => p.placeholder)]);
+  }, [items]);
 
   useEffect(() => { if (!matchMedia("(pointer: fine)").matches) setMode("grid"); }, []);
 
@@ -79,7 +92,7 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
         </p>
       </div>
 
-      {mode === "canvas" && <Canvas items={items} onOpen={show} />}
+      {mode === "canvas" && <Canvas items={canvasItems} onOpen={(i, el) => show(items.indexOf(canvasItems[i]), el)} />}
       {mode === "grid" && <Masonry items={items} onOpen={show} />}
       {mode === "list" && (
         <ol role="list" className="pg-list">
@@ -164,7 +177,8 @@ function Masonry({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: numbe
           <li key={it.id} style={r ? { transform: `translate(${r.x}px, ${r.y}px)`, width: r.w } : undefined}>
             <button type="button" className="pg-tile" style={{ ["--hue" as string]: it.hue, ["--ar" as string]: ratioOf(it) }} onClick={(e) => onOpen(i, e.currentTarget)} data-cursor="View">
               <Media it={it} sizes={`(max-width: 640px) 100vw, ${Math.ceil(r?.w ?? 400)}px`} />
-              <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
+              <span className="pg-shade" aria-hidden="true" />
+                <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
             </button>
           </li>
         );
@@ -295,7 +309,8 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
               style={{ ["--x" as string]: `${r.x}px`, ["--y" as string]: `${r.y}px`, ["--w" as string]: `${r.w}px`, ["--h" as string]: `${r.h}px`, ["--hue" as string]: it.hue }}
               onClick={(e) => onOpen(i, e.currentTarget)}>
               <Media it={it} sizes={`${r.w}px`} />
-              <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
+              <span className="pg-shade" aria-hidden="true" />
+                <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
             </button>
           );
         })}
