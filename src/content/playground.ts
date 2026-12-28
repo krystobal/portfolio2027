@@ -3,10 +3,9 @@
  *
  * HOW TO ADD A PIECE (full steps in README.md):
  * 1. Upload the image to public/playground/ (for example public/playground/montreal-fog.jpg).
- * 2. Copy the example block inside REAL_PIECES below, remove the // in front of each line,
- *    and fill it in. Pieces appear in the order of this list.
- * v2.2: real pieces show first, followed by the placeholders. To hide the placeholders later,
- *    set SHOW_PLACEHOLDERS to false.
+ * 2. Copy one block inside REAL_PIECES below and fill it in. Pieces appear in the order of this list.
+ * Real pieces show first, followed by the placeholders. To hide the placeholders, set
+ * SHOW_PLACEHOLDERS to false.
  *
  * Sizes are automatic: the site reads each image’s real proportions when it builds, and every
  * view (Canvas, Grid, viewer) follows them, uncropped. Only set w / h to override.
@@ -45,16 +44,106 @@ const REAL_PIECES: PlaygroundItem[] = [
     hue: 20,
     placeholder: false,
   },
-  // {
-  //   id: "montreal-fog",                       // unique, lowercase, no spaces
-  //   title: "Montreal fog",
-  //   kind: "Photography",                      // "Photography", "Design" or "Code"
-  //   caption: "Old Port at dawn, Fujifilm X100V.",
-  //   src: "/playground/montreal-fog.jpg",      // the file you uploaded, without “public”
-  //   alt: "The Old Port of Montreal disappearing into morning fog",
-  //   hue: 20,
-  //   placeholder: false,
-  // },
+  {
+    id: "afternoon-run-on-the-frozen-lake",
+    title: "Afternoon run on the frozen lake",
+    kind: "Photography",
+    caption: "Afternoon run on the frozen lake",
+    src: "/playground/afternoon-run-on-the-frozen-lake.jpg",
+    alt: "Sled dogs pulling across a snow-covered frozen lake toward a forested shore, seen from the sled",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "authentic-anghiari",
+    title: "Authentic Anghiari",
+    kind: "Photography",
+    caption: "Authentic Anghiari",
+    src: "/playground/authentic-anghiari.jpg",
+    alt: "A red vintage Fiat 500 parked in a narrow stone street in Anghiari, Italy, lined with potted plants",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "behind-the-scenes",
+    title: "Behind the scenes",
+    kind: "Photography",
+    caption: "Behind the scenes",
+    src: "/playground/behind-the-scenes.jpg",
+    alt: "Crowds at the Mount Royal lookout in Montreal on an autumn afternoon, with the downtown skyline behind",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "cloud-fishing",
+    title: "Cloud fishing",
+    kind: "Photography",
+    caption: "Cloud fishing",
+    src: "/playground/cloud-fishing.jpg",
+    alt: "A lone fisherman in a small boat on a still lake that mirrors pink sunset clouds and a forested hill",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "fluffy",
+    title: "Fluffy",
+    kind: "Photography",
+    caption: "Fluffy",
+    src: "/playground/fluffy.jpg",
+    alt: "Aerial view of a forest in full autumn colour, orange treetops among dark evergreens under heavy clouds",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "hi-there",
+    title: "Hi there",
+    kind: "Photography",
+    caption: "Hi there",
+    src: "/playground/hi-there.jpg",
+    alt: "The CN Tower in Toronto framed between two office towers, lit by warm evening light",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "just-a-touch-of-paprika",
+    title: "Just a touch of paprika",
+    kind: "Photography",
+    caption: "Just a touch of paprika",
+    src: "/playground/just-a-touch-of-paprika.jpg",
+    alt: "Aerial view of a lake winding through evergreen forest dotted with orange autumn trees",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "lakeside",
+    title: "Lakeside",
+    kind: "Photography",
+    caption: "Lakeside",
+    src: "/playground/lakeside.jpg",
+    alt: "Aerial view of a dark, calm lake bordered by bright orange autumn forest, with two small sailboats",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "lost-in-osaka",
+    title: "Lost in Osaka",
+    kind: "Photography",
+    caption: "Lost in Osaka",
+    src: "/playground/lost-in-osaka.jpg",
+    alt: "A narrow Osaka alley at dusk with glowing paper lanterns, neon signs and parked bicycles",
+    hue: 20,
+    placeholder: false,
+  },
+  {
+    id: "ma-cabane-au-canada",
+    title: "Ma cabane au Canada",
+    kind: "Photography",
+    caption: "Ma cabane au Canada",
+    src: "/playground/ma-cabane-au-canada.jpg",
+    alt: "A small wooden cabin with smoke from its chimney at the end of a snowy forest path, in winter sun",
+    hue: 20,
+    placeholder: false,
+  },
 ];
 const SHOW_PLACEHOLDERS = true;
 const kinds: PlaygroundItem["kind"][] = ["Photography", "Design", "Code"];
@@ -79,40 +168,10 @@ export const PLAYGROUND: PlaygroundItem[] = SHOW_PLACEHOLDERS ? [...REAL_PIECES,
  * ⚑ The Grey / TANK role reads “2023–Present” on the CV; shown as 2023–2026 for the launch.
  */
 export const TIMELINE: { place: string; role: string; detail: string; period: string | null }[] = [
-  {
-    place: "Belgium and Canada",
-    role: "Graphic, web, motion and 3D",
-    detail: "Worked across graphic design, web, VFX compositing and 3D animation, for clients including Just For Laughs and Smartbox Canada.",
-    period: "2007–2012",
-  },
-  {
-    place: "Image & Communication, Liège",
-    role: "Web and Graphic Designer",
-    detail: "Created visual identities, WordPress websites, print campaigns and photography, including digital and print campaigns for Browning International and Winchester.",
-    period: "2013–2019",
-  },
-  {
-    place: "TANK Worldwide, Montreal",
-    role: "Senior Web and Graphic Designer",
-    detail: "Led brand design for international pharmaceutical brands, turning dense content for patients and healthcare professionals into clear, well-structured materials.",
-    period: "2019–2022",
-  },
-  {
-    place: "TANK Worldwide, Montreal",
-    role: "Lead Digital Designer and UI/UX Designer",
-    detail: "Built shared design systems across multiple brands and trained 12+ designers in Figma.",
-    period: "2022–2023",
-  },
-  {
-    place: "Grey / TANK Worldwide, Montreal",
-    role: "Art Director and UI/UX Designer",
-    detail: "Led art direction and UI design for international pharmaceutical and healthcare brands, and defined the digital design quality standards across Grey and TANK Worldwide.",
-    period: "2023–2026",
-  },
-  {
-    place: "Ogilvy, Montreal",
-    role: "Senior Digital Art Director",
-    detail: "Leading digital projects for international pharmaceutical and healthcare brands.",
-    period: "2027",
-  },
+  { place: "Belgium and Canada", role: "Graphic, web, motion and 3D", detail: "Worked across graphic design, web, VFX compositing and 3D animation, for clients including Just For Laughs and Smartbox Canada.", period: "2007–2012" },
+  { place: "Image & Communication, Liège", role: "Web and Graphic Designer", detail: "Created visual identities, WordPress websites, print campaigns and photography, including digital and print campaigns for Browning International and Winchester.", period: "2013–2019" },
+  { place: "TANK Worldwide, Montreal", role: "Senior Web and Graphic Designer", detail: "Led brand design for international pharmaceutical brands, turning dense content for patients and healthcare professionals into clear, well-structured materials.", period: "2019–2022" },
+  { place: "TANK Worldwide, Montreal", role: "Lead Digital Designer and UI/UX Designer", detail: "Built shared design systems across multiple brands and trained 12+ designers in Figma.", period: "2022–2023" },
+  { place: "Grey / TANK Worldwide, Montreal", role: "Art Director and UI/UX Designer", detail: "Led art direction and UI design for international pharmaceutical and healthcare brands, and defined the digital design quality standards across Grey and TANK Worldwide.", period: "2023–2026" },
+  { place: "Ogilvy, Montreal", role: "Senior Digital Art Director", detail: "Leading digital projects for international pharmaceutical and healthcare brands.", period: "2027" },
 ];
