@@ -99,7 +99,7 @@ export type NdaCase = {
 export const WORK = {
   h2: "Recent work under NDA", // 4.15
   intro:
-    "Most of my recent work is for pharmaceutical and healthcare brands, under NDA. Here are six projects, brand names removed.", // 4.16 (v1.0)
+    "Most of my recent work is for pharmaceutical and healthcare brands, under NDA. Here are five projects, brand names removed.", // 4.16 (v1.0)
   closing: "Detailed walkthroughs are available on request.", // 4.21a
   cta: "Get in touch", // 4.21
 };
@@ -128,7 +128,7 @@ export const NDA_CASES: NdaCase[] = [
     approved: false,
     note: "Copydeck 4.17: confirm the campaign result can be shared publicly (PRD OQ2).",
   },
-  {
+ /** {
     id: "vaccine",
     category: "Vaccine brand",
     metric: "19 / 19",
@@ -137,7 +137,7 @@ export const NDA_CASES: NdaCase[] = [
     deliverable: "Website for healthcare professionals",
     description: "Evidence, patient scenarios, safety and coverage in one decision-led path, with each layout matched to the type of content.",
     approved: true,
-  },
+  }, */
   {
     id: "psychiatry",
     category: "Psychiatry brand",
