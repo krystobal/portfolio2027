@@ -1,9 +1,8 @@
 /* ==========================================================================
-   v0.6–v1.1 — headline motion, warmth, overlapping sheets, social links,
-   timeline progress, Playground proportions, consistency fixes, brand icons,
-   featured case, red pen, Belgium → Canada map, “Currently” card, portrait treatment.
-   Loaded after globals.css (imported by components/Contact.tsx, which is on every page).
-   These rules are intentionally outside @layer so they take precedence over globals.css.
+   Site additions (v0.6 → v2.0), consolidated in v2.0.
+   Loaded from app/layout.tsx right after globals.css. Intentionally outside @layer,
+   so these rules take precedence over the design system in globals.css.
+   One rule per decision: earlier patch layers (v1.1–v1.8) are merged here.
    ========================================================================== */
 
 :root { --signal-ink: #ff5a3c; }
@@ -39,8 +38,6 @@
 @media (prefers-reduced-motion: reduce), (scripting: none) { .settle::after { animation: none !important; } }
 
 .eyebrow::before { content: ""; display: inline-block; width: 5px; height: 9px; margin-right: .55rem; background: var(--signal); clip-path: polygon(100% 0, 0 50%, 100% 100%); vertical-align: 1px; }
-.service h3::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--signal); margin-bottom: 1rem; }
-
 .site-footer ul:not(.socials) a, .prose a {
   text-decoration: none;
   background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0 1.5px no-repeat;
@@ -57,15 +54,24 @@
 /* ------------------------------------------------- timeline progress -- */
 #timeline .tl-line { display: block; animation: none; transform-origin: top; transform: scaleY(var(--p, 0)); }
 
-/* ------------------------------------------------------------ dialogs -- */
-dialog.glass:modal { position: fixed; }
-
 /* ------------------------------------------------------- consistency -- */
+dialog.glass:modal { position: fixed; }
 .hero .h1b { color: var(--fg); }
-.case .tag, .demo-head .tag { display: none; }
+.demo-head .tag { display: none; }
 
-/* --------------------------------------------------------- deep tone -- */
+/* ---------------------------------------------------------- ink tones -- */
+/* Live ink: a strong mid-tone behind "deep" sections. */
 html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
+/* Without the live ink (older phones, reduced motion, no WebGL): solid tones keep the rhythm visible. */
+html:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 82%, #000); }
+:root[data-theme="light"]:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 78%, var(--sand)); }
+html:not(.ink-live) [data-ink="cloud"] { background-color: color-mix(in oklab, var(--bg) 94%, var(--sand)); }
+
+/* ------------------------------------------- performance (v2.0) -- */
+/* Without the live ink there is nothing moving behind the glass, so the costly blur is swapped
+   for a solid tint that looks the same, and the full-screen grain (repainted on every scroll) is off. */
+html:not(.ink-live) .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in oklab, var(--glass-tint) 90%, var(--fg) 4%); }
+html:not(.ink-live) .grain { display: none; }
 
 /* -------------------------------------------------------------- sheets -- */
 @media (prefers-reduced-motion: no-preference) {
@@ -74,6 +80,9 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
   html.sheets-on [data-covered][data-hidden] { visibility: hidden; }
   html.sheets-on [data-covered]::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--bg); opacity: calc(var(--cov, 0) * .55); will-change: opacity; }
   html.sheets-on:not(.ink-live) [data-sheet][data-ink="clear"] { background-color: var(--bg); }
+  /* The page head is never dimmed (removes the "shadow" under page introductions). */
+  html.sheets-on .page-head[data-covered] { position: relative; }
+  html.sheets-on .page-head[data-covered]::after { display: none; }
 }
 
 /* ---------------------------------------------- playground proportions -- */
@@ -105,82 +114,94 @@ html.ink-live [data-ink="deep"] { background-color: rgba(var(--ink-rgb), .22); }
 .bicon { flex: none; display: inline-block; vertical-align: middle; overflow: visible; }
 .btn .bicon { margin-inline: -.15em .05em; }
 .case h3 { display: flex; align-items: center; gap: .6rem; }
-.case h3 .bicon { color: var(--fg); }
+.case h3 .bicon, .demo-cat .bicon { color: var(--fg); }
 .demo-cat { display: flex; align-items: center; gap: .6rem; }
 .demo-cat::before { display: none; }
-.demo-cat .bicon { color: var(--fg); }
-.service .svc-icon { display: block; margin-bottom: 1.1rem; color: var(--fg); }
-.service:has(.svc-icon) h3::before { display: none; }
 
-/* ------------------------------------------------------ featured case -- */
-.cases .case { container-type: inline-size; }
-.cases .case .metric { font-size: min(clamp(4rem, 2rem + 5vw, 8rem), 24cqi); }
+/* ---------------------------------------------------------- case cards -- */
+/* Compact cards: category, number, one line, deliverable, text links. */
+.cases .case { gap: .55rem; padding: clamp(1.1rem, .9rem + .9vw, 2rem); }
+.cases .case .metric { font-size: min(clamp(3.2rem, 1.8rem + 4vw, 6.4rem), 20cqi); margin-block: .1em 0; }
+.case .metric-text { max-width: 30ch; }
+.case .case-deliv { margin-top: 0; font-size: .95em; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.case .case-actions { padding-top: .6rem; gap: .4rem 1.4rem; align-items: center; }
+.case-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; color: var(--fg);
+  font: 600 .95rem/1.2 var(--font-sans); text-decoration: none;
+  background: linear-gradient(var(--signal), var(--signal)) 0 calc(50% + .75em) / 0 1.5px no-repeat;
+  transition: background-size .35s var(--ease-out-soft);
+}
+.case-link:hover { background-size: 100% 1.5px; }
+.case-link .case-arrow { display: inline-block; margin-left: .3em; transition: translate var(--dur-base) var(--ease-out-soft); }
+.case-link:hover .case-arrow { translate: 3px 0; }
+/* Featured card: the logo's red triangle before the number. */
+.metric-mark { display: inline-block; width: .16em; height: .32em; margin-right: .12em; vertical-align: .22em; background: var(--signal); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+@media (min-width: 640px) and (max-width: 1279px) { .cases .case-featured { grid-column: 1 / -1; } }
 @media (min-width: 1280px) {
   .cases .case-featured {
     grid-column: span 2; padding: clamp(1.75rem, 1.25rem + 1.5vw, 3rem);
-    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(1.5rem, 1rem + 2vw, 3.5rem); row-gap: .6rem;
-    grid-template-areas: "h h" "m d" "m s" "t a"; align-items: start;
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(1.5rem, 1rem + 2vw, 3.5rem); row-gap: .4rem;
+    grid-template-areas: "h h" "m d" "m a" "t a"; align-items: start;
   }
   .case-featured > h3 { grid-area: h; }
   .case-featured > .metric { grid-area: m; align-self: center; }
-  .case-featured > .metric-text { grid-area: t; }
-  .case-featured > .case-deliv { grid-area: d; margin-top: 0; }
-  .case-featured > .case-desc { grid-area: s; }
+  .case-featured > .metric-text { grid-area: t; font-size: var(--step-1); }
+  .case-featured > .case-deliv { grid-area: d; font-size: var(--step-1); color: var(--fg); white-space: normal; }
   .case-featured > .case-actions { grid-area: a; align-self: end; padding-top: 0; }
-  .cases .case-featured .metric { font-size: min(clamp(6rem, 2rem + 7vw, 12rem), 26cqi); margin-block: .1em; }
-  .case-featured .metric-text { font-size: var(--step-1); }
-  .case-featured .case-desc { font-size: var(--step-0); line-height: 1.5; max-width: 34em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-  
+  .cases .case-featured .metric { font-size: min(clamp(5rem, 2rem + 5.5vw, 10rem), 24cqi); }
 }
-@media (min-width: 640px) and (max-width: 1279px) { .cases .case-featured { grid-column: 1 / -1; } }
 
-/* ------------------------------------------------------------ red pen -- */
-.redpen { position: relative; display: inline-block; }
-.redpen > svg { position: absolute; max-width: none; pointer-events: none; overflow: visible; fill: none; stroke: var(--signal); stroke-linecap: round; stroke-linejoin: round; }
-.redpen-circle > svg { inset: -22% -14% -28% -16%; width: 130%; height: 150%; stroke-width: 2.4px; vector-effect: non-scaling-stroke; }
-.redpen-underline > svg { left: -2%; right: -2%; bottom: -.2em; height: .35em; width: 104%; stroke-width: 3px; vector-effect: non-scaling-stroke; }
-.redpen path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.6, .05, .3, 1) .35s; }
-.redpen[data-in] path { stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: reduce), (scripting: none) { .redpen path { stroke-dashoffset: 0; transition: none; } }
+/* ------------------------------------------------------------ services -- */
+/* Four compact cards; the + opens the list. Titles stay outside the toggle (real headings). */
+.services { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--gutter); align-items: start; }
+@media (min-width: 1280px) { .services { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.service.glass { position: relative; border-radius: var(--r-m); padding: clamp(1.25rem, 1rem + 1vw, 2rem); }
+.service .svc-icon { display: block; margin-bottom: .8rem; color: var(--fg); }
+.service h3 { font-size: var(--step-1); margin: 0 3rem .3rem 0; }
+.service > p { margin: 0; font-size: .95em; }
+.service summary { list-style: none; position: absolute; top: clamp(1.25rem, 1rem + 1vw, 2rem); right: clamp(1.25rem, 1rem + 1vw, 2rem); border-radius: 50%; cursor: pointer; }
+.service summary::-webkit-details-marker { display: none; }
+.svc-more { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 1.15rem; line-height: 1; transition: rotate var(--dur-base) var(--ease-out-soft), border-color var(--dur-base); }
+.service summary:hover .svc-more { border-color: var(--signal); }
+.service details[open] .svc-more { rotate: 45deg; }
+.service details ul { margin-top: 1rem; }
 
-/* ------------------------------------------------- portrait treatment -- */
-/* v1.1: warm duotone + fine grain so the 800 × 1000 photo’s softness reads as print texture.
-   Colour returns on hover (mouse only). The frame never grows past 36rem, so the photo is
-   never enlarged far beyond its pixels. */
+/* ---------------------------------------------------------- pull quote -- */
+.section.pull { padding-block: clamp(3.5rem, 2.5rem + 4vw, 9rem); }
+.pull-q p { font-size: var(--step-4); font-weight: 800; letter-spacing: var(--track-display); line-height: var(--lh-display); max-width: 18ch; text-wrap: balance; }
+.pull-q .stop { color: var(--signal); }
+
+/* ------------------------------------------------------------ portrait -- */
+/* Warm duotone + fine grain, so the 800 × 1000 photo's softness reads as print texture.
+   Colour returns on hover (mouse only). Never wider than 36rem. */
 .portrait { max-width: 36rem; }
 .portrait-frame img { filter: grayscale(1) contrast(1.08) brightness(.97); transition: filter .7s ease; }
 .pf-tint, .pf-grain { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
 .pf-tint { background: #b48a63; mix-blend-mode: color; opacity: .32; transition: opacity .7s ease; }
 .pf-grain {
-  opacity: .22; mix-blend-mode: overlay;
+  opacity: .22; mix-blend-mode: overlay; background-size: 220px 220px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
 }
 @media (hover: hover) and (pointer: fine) {
   .portrait-frame:hover img { filter: none; }
   .portrait-frame:hover .pf-tint { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .portrait-frame img, .pf-tint { transition: none; } }
-@media (forced-colors: active) { .pf-tint, .pf-grain { display: none; } }
 
-/* ------------------------------------------- About: right column -- */
-.about-story { align-items: stretch; }
-@media (min-width: 1024px) { .about-story > .portrait { align-self: center; } }
-.about-side { display: grid; gap: clamp(1.5rem, 1rem + 1.5vw, 3rem); align-content: space-between; }
-@media (min-width: 1024px) { .grid > .about-side { grid-column: 7 / -1; } }
-.about-side .about-copy { margin: 0; }
-
-/* v1.2: portrait column. Photo and text held together (capped block, centred); photo on the inner edge. */
+/* --------------------------------------------------------- about layout -- */
+/* Photo and text are held together in a capped, centred block; the photo sits on the inner edge. */
 .wrap.about-teaser { max-width: min(var(--wrap), 120rem); }
+@media (min-width: 1024px) { .about-teaser > .portrait { justify-self: end; width: 100%; } }
+.about-story { align-items: stretch; }
 .about-left { display: grid; gap: clamp(1.25rem, 1rem + 1vw, 2rem); align-content: center; justify-items: end; }
 .about-left > * { width: 100%; max-width: 36rem; }
 @media (min-width: 640px) { .grid > .about-left { grid-column: 1 / 6; } }
 @media (max-width: 1023.98px) { .about-left { justify-items: start; } }
-@media (min-width: 1024px) { .about-teaser > .portrait { justify-self: end; width: 100%; } }
-/* v1.2: no dimming "shadow" under the About description */
-html.sheets-on .page-head[data-covered]::after { display: none; }
-html.sheets-on .page-head[data-covered] { position: relative; }
-/* Belgium → Canada map (v1.1) */
+.about-side { display: grid; gap: clamp(1.5rem, 1rem + 1.5vw, 3rem); align-content: space-between; }
+@media (min-width: 1024px) { .grid > .about-side { grid-column: 7 / -1; } }
+.about-side .about-copy { margin: 0; }
+
+/* ------------------------------------------------ Belgium → Canada map -- */
 .journey { margin: 0; }
 .journey svg { display: block; width: 100%; height: auto; overflow: visible; border-radius: var(--r-m); }
 .journey .journey-grat { fill: none; stroke: color-mix(in oklab, var(--fg) 10%, transparent); stroke-width: 1; }
@@ -192,59 +213,16 @@ html.sheets-on .page-head[data-covered] { position: relative; }
 .journey svg[data-live] .journey-end { opacity: clamp(0, calc((var(--p, 0) - .94) * 20), 1); }
 .journey .journey-label { fill: var(--muted); font: 500 17px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
 
-/* Currently */
+/* ----------------------------------------------------------- currently -- */
 .currently { display: grid; gap: .55rem; padding: clamp(1.1rem, .9rem + .8vw, 1.8rem); border-radius: var(--r-m); }
 .currently-text { font-size: var(--step-1); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; min-height: 1.35em; transition: opacity .5s; }
 .currently:not([data-ready]) .currently-text { opacity: 0; }
 @media (scripting: none) { .currently { display: none; } }
 
+/* ------------------------------------------------------ high contrast -- */
 @media (forced-colors: active) {
-  .eyebrow::before, .service h3::before { background: CanvasText; }
-  .socials a { border-color: CanvasText; }
+  .eyebrow::before, .metric-mark { background: CanvasText; }
+  .socials a, .svc-more { border-color: CanvasText; }
   .bicon-tri, .journey .journey-end { fill: CanvasText; stroke: CanvasText; }
-  .redpen > svg { stroke: CanvasText; }
-}
-
-/* v1.3: featured metric marker, the logo's red triangle (replaces the red-pen circle) */
-.metric-mark { display: inline-block; width: .16em; height: .32em; margin-right: .12em; vertical-align: .22em; background: var(--signal); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
-@media (forced-colors: active) { .metric-mark { background: CanvasText; } }
-/* v1.3: visible tone rhythm without the live ink (older phones, reduced motion) */
-html:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 82%, #000); }
-:root[data-theme="light"]:not(.ink-live) [data-ink="deep"] { background: color-mix(in oklab, var(--bg) 78%, var(--sand)); }
-html:not(.ink-live) [data-ink="cloud"] { background-color: color-mix(in oklab, var(--bg) 94%, var(--sand)); }
-
-/* v1.3: compact services (4b): 4-up cards, tap to expand the list */
-.services { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--gutter); align-items: start; }
-@media (min-width: 1280px) { .services { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.service.glass { border-radius: var(--r-m); padding: clamp(1.25rem, 1rem + 1vw, 2rem); }
-.service summary { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; cursor: pointer; border-radius: var(--r-s); }
-.service summary::-webkit-details-marker { display: none; }
-.service summary > .svc-icon, .service summary > h3, .service summary > p { grid-column: 1; }
-.service summary > h3 { font-size: var(--step-1); margin: .4rem 0 .2rem; }
-.service summary > h3::before { display: none; }
-.service summary > p { margin: 0; font-size: .95em; }
-.svc-more { grid-column: 2; grid-row: 1; align-self: start; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 1.1rem; line-height: 1; transition: rotate var(--dur-base) var(--ease-out-soft), border-color var(--dur-base); }
-.service summary:hover .svc-more { border-color: var(--signal); }
-.service details[open] .svc-more { rotate: 45deg; }
-.service details ul { margin-top: 1rem; }
-/* v1.3: pull quote */
-.section.pull { padding-block: clamp(3.5rem, 2.5rem + 4vw, 9rem); }
-.pull-q p { font-size: var(--step-4); font-weight: 800; letter-spacing: var(--track-display); line-height: var(--lh-display); max-width: 18ch; text-wrap: balance; }
-.pull-q .stop { color: var(--signal); }
-
-/* v1.6: compact case cards */
-.cases .case { gap: .55rem; padding: clamp(1.1rem, .9rem + .9vw, 2rem); }
-.cases .case .metric { font-size: min(clamp(3.2rem, 1.8rem + 4vw, 6.4rem), 20cqi); margin-block: .1em 0; }
-.case .metric-text { max-width: 30ch; }
-.case .case-deliv { margin-top: 0; font-size: .95em; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.case .case-actions { padding-top: .6rem; gap: .4rem 1.4rem; align-items: center; }
-.case-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--fg); font: 600 .95rem/1.2 var(--font-sans); text-decoration: none;
-  background-image: linear-gradient(var(--signal), var(--signal)); background-repeat: no-repeat; background-position: 0 calc(50% + .75em); background-size: 0 1.5px; transition: background-size .35s var(--ease-out-soft); }
-.case-link:hover { background-size: 100% 1.5px; }
-.case-link .case-arrow { display: inline-block; margin-left: .3em; transition: translate var(--dur-base) var(--ease-out-soft); }
-.case-link:hover .case-arrow { translate: 3px 0; }
-@media (min-width: 1280px) {
-  .cases .case-featured { grid-template-areas: "h h" "m d" "m a" "t a"; row-gap: .4rem; }
-  .cases .case-featured .metric { font-size: min(clamp(5rem, 2rem + 5.5vw, 10rem), 24cqi); }
-  .case-featured > .case-deliv { font-size: var(--step-1); color: var(--fg); white-space: normal; }
+  .pf-tint, .pf-grain { display: none; }
 }

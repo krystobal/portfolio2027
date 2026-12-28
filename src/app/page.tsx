@@ -8,23 +8,19 @@ import { Settle } from "@/components/Settle";
 import { Sheets } from "@/components/Sheets";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
-
-/** v1.5: About teaser (options 1 + 2 + 6). Move to site.ts (ABOUT.teaser) if you prefer. */
+/** About teaser (options 1 + 2 + 6). Can move to site.ts as ABOUT.teaser later. */
 const TEASER = "Born in Belgium, based in Montreal since 2019. I make complicated health information feel simple, and spend my weekends sparring, shooting photos and exploring the city.";
-
 export const metadata = pageMeta({ path: "/" });
-
 /**
- * Ink rhythm (v1.3): cloud → clear → clear (quote) → deep (about) → cloud (services) → clear → deep (contact, in the layout).
- * Sheets (data-sheet): Work slides over the hero, About over Services, Let’s connect over Brands.
- * v1.1: the About section is a short teaser; the full story lives on the About page.
+ * Ink rhythm: cloud → clear → clear (quote) → deep (about) → cloud (services) → cloud (quote) → clear → deep (contact, in the layout).
+ * Sheets (data-sheet): Work slides over the hero, About over the quote.
+ * v2.0: service titles sit outside the expandable part, so screen readers announce them as headings.
  */
 export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
       <Sheets />
-
       <section className="section hero" aria-labelledby="hero-title" data-why={WHY.hero} data-ink="cloud">
         <div className="wrap grid">
           <h1 id="hero-title">
@@ -41,7 +37,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       <section id="work" className="section" aria-labelledby="work-title" data-why={WHY.work} data-ink="clear" data-sheet tabIndex={-1}>
         <div className="wrap">
           <header className="sec-head">
@@ -57,17 +52,11 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       <section className="section pull" aria-label="Design principle" data-ink="clear">
-
         <div className="wrap">
-
           <blockquote className="pull-q rv"><p>Clarity is a design decision<span className="stop">.</span></p></blockquote>
-
         </div>
-
       </section>
-
       <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about} data-ink="deep" data-sheet>
         <div className="wrap grid about-teaser">
           <Portrait />
@@ -80,7 +69,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       <section id="services" className="section" aria-labelledby="services-title" data-why={WHY.services} data-ink="cloud">
         <div className="wrap">
           <header className="sec-head">
@@ -90,13 +78,11 @@ export default function Home() {
           <div className="services rv-stagger">
             {SERVICES.items.map((s) => (
               <article key={s.title} className="service glass">
+                {SERVICE_ICON[s.title] && <Icon name={SERVICE_ICON[s.title]} size={40} className="bicon svc-icon" />}
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
                 <details>
-                  <summary>
-                    {SERVICE_ICON[s.title] && <Icon name={SERVICE_ICON[s.title]} size={40} className="bicon svc-icon" />}
-                    <h3>{s.title}</h3>
-                    <p>{s.text}</p>
-                    <span className="svc-more" aria-hidden="true">+</span>
-                  </summary>
+                  <summary><span className="sr-only">What’s included in {s.title}</span><span className="svc-more" aria-hidden="true">+</span></summary>
                   <ul role="list">{s.list.map((l) => <li key={l}>{l}</li>)}</ul>
                 </details>
               </article>
@@ -104,16 +90,10 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-
       <section className="section pull" aria-label="Design principle" data-ink="cloud">
-
         <div className="wrap">
-
           <blockquote className="pull-q rv"><p>The best interface is the one nobody has to think about<span className="stop">.</span></p></blockquote>
-
         </div>
-
       </section>
       <section id="brands" className="section" aria-labelledby="brands-title" data-why={WHY.brands} data-ink="clear">
         <div className="wrap">

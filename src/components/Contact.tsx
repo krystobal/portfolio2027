@@ -3,8 +3,6 @@ import { CopyEmail } from "./CopyEmail";
 import { SocialLinks } from "./SocialLinks";
 import { Settle } from "./Settle";
 import { WHY } from "@/content/demos";
-// v0.6+ styles. Loaded here because this component appears on every page.
-import "@/app/v06.css";
 
 /** Contact CTA that closes every page. A deep-ink sheet. No icon on the button (v1.0.1). */
 export function Contact() {
