@@ -110,6 +110,7 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
                 <p className="muted">{item.kind} · {item.caption}</p>
               </div>
               <div className="btn-row">
+                {item.href && (<a href={item.href} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-primary" data-cursor="Open ↗" data-umami-event="playground_link">Open the app<span className="sr-only"> (opens in a new tab)</span></a>)}
                 <button type="button" className="icon-btn" aria-label="Previous piece" data-cursor="Previous" onClick={() => step(-1)}><span style={{ display: "grid", transform: "scaleX(-1)" }}><IconArrow /></span></button>
                 <button type="button" className="icon-btn" aria-label="Next piece" data-cursor="Next" onClick={() => step(1)}><IconArrow /></button>
                 <button type="button" className="icon-btn" aria-label="Close" data-cursor="Close" onClick={() => viewer.current?.close()}><IconClose /></button>
