@@ -72,6 +72,21 @@ export const DEMOS: DemoMeta[] = [
     ],
     approved: false,
   },
+  {
+    slug: "team-pledge",
+    caseId: "oncology",
+    title: "Make it about the team",
+    seoTitle: "Gamified health pledge campaign: leaderboard, share loop and edge-state design",
+    challenge:
+      "A pharma brand and a pro sports league wanted fans to pledge to talk to a doctor about cancer screening. Fans skip health content, every word went through medical, legal and regulatory review, and the promotional budget was about a seventh of what comparable league sponsor programs spent.",
+    decision: [
+      "I led with the rivalry, not the cause. Fans won’t do much because a drug company asks, but they’ll do almost anything for their team. So the live standings became the hero, each pledge scored 25 points for your team, and the health message rode in the headline instead of the fine print.",
+      "I made sharing worth twice the pledge: 50 points. The budget couldn’t buy reach, so fans had to carry it, and what they shared was the game, not a health claim. 11% of people who pledged went on to share.",
+      "I designed the edges as carefully as the hero. A duplicate entry, a confirmation or a legal exit notice can each end a journey. Here each one leads somewhere: back to the leaderboard, or on to the share.",
+      "Reading the result honestly: the 56% lower cost per entry is a campaign result, shaped by media, prizes and partners as well as design. There was no A/B test. What the experience owns is the part after the click: 2.14% of visitors pledged, and 11% of them shared.",
+    ],
+    approved: false,
+  },
 ];
 
 export const demoBySlug = (slug: string) => DEMOS.find((d) => d.slug === slug)!;

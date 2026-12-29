@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { play } from "@/lib/sound";
 import { announce } from "@/lib/announce";
 import "./demo-profile-builder.css";
+import "./demo-team-pledge.css";
 
 /** Decision demos (PRD §6.2). All content is fictional: “Condition A”, “Study 1”, etc. */
 export function DemoWidget({ slug }: { slug: string }) {
@@ -11,6 +12,7 @@ export function DemoWidget({ slug }: { slug: string }) {
   if (slug === "profile-builder") return <ProfileBuilder />;
   if (slug === "any-order-sales-aid") return <AnyOrder />;
   if (slug === "one-system-two-conditions") return <OneSystem />;
+  if (slug === "team-pledge") return <TeamPledge />;
   return null;
 }
 
@@ -203,6 +205,148 @@ function ProfileBuilder() {
         )}
       </Frame>
       <p className="muted" style={{ marginTop: ".8rem", fontSize: ".9rem" }}>Push eosinophils past 300: the lower tier gives way. Open the evidence, then come back: the patient is still there.</p>
+    </>
+  );
+}
+
+/* 5. Team pledge -------------------------------------------------------------- */
+/* v3.1 · From the oncology campaign case study. Everything is fictional: invented teams, colours
+   and totals. Only the scoring rules are real campaign mechanics: pledge +25, share +50. */
+const TP_TEAMS = [
+  { id: "harbour", name: "Harbour Gulls", color: "#3f6fd8", pts: 4325 },
+  { id: "summit", name: "Summit Lynx", color: "#23775a", pts: 4150 },
+  { id: "prairie", name: "Prairie Bison", color: "#b4682a", pts: 3975 },
+  { id: "river", name: "River Otters", color: "#6c4fb8", pts: 3800 },
+  { id: "iron", name: "Ironwood Elk", color: "#5b6573", pts: 3550 },
+];
+const TP_PLEDGE = 25, TP_SHARE = 50;
+type TpStep = "pick" | "pledged" | "shared" | "duplicate" | "leaving";
+const TP_SPEC: Record<TpStep, string> = {
+  pick: "Hero: live standings · health message in the headline · pledge = +25 for your team",
+  pledged: "Thank-you state → share prompt (+50, twice the pledge)",
+  shared: "Share card: what fans post is the game, not a health claim",
+  duplicate: "Edge state: duplicate entry → no dead end, offer the share instead",
+  leaving: "Edge state: leaving-site notice → clear way back, or continue",
+};
+
+function TeamPledge() {
+  const [pts, setPts] = useState<Record<string, number>>(() => Object.fromEntries(TP_TEAMS.map((t) => [t.id, t.pts])));
+  const [team, setTeam] = useState<string>("");
+  const [step, setStep] = useState<TpStep>("pick");
+  const [prev, setPrev] = useState<TpStep>("pick");
+  const [pledged, setPledged] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [bump, setBump] = useState<{ id: string; n: number } | null>(null);
+  const [spec, setSpec] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } heading.current?.focus(); }, [step]);
+
+  const board = [...TP_TEAMS].sort((a, b) => pts[b.id] - pts[a.id]);
+  const rank = (id: string) => board.findIndex((t) => t.id === id) + 1;
+  const name = (id: string) => TP_TEAMS.find((t) => t.id === id)?.name ?? "";
+  const add = (n: number) => {
+    const before = rank(team);
+    const next = { ...pts, [team]: pts[team] + n };
+    setPts(next); setBump({ id: team, n }); play("press");
+    const after = [...TP_TEAMS].sort((a, b) => next[b.id] - next[a.id]).findIndex((t) => t.id === team) + 1;
+    announce(`+${n} points for the ${name(team)}${after < before ? `. They move up to number ${after}` : ""}.`);
+  };
+  const pledge = () => {
+    if (!team) return;
+    if (pledged) { setStep("duplicate"); announce("You already pledged."); return; }
+    setPledged(true); add(TP_PLEDGE); setStep("pledged");
+  };
+  const share = () => { if (shared) return; setShared(true); add(TP_SHARE); setStep("shared"); };
+  const leave = () => { setPrev(step); setStep("leaving"); };
+  const reset = () => {
+    setPts(Object.fromEntries(TP_TEAMS.map((t) => [t.id, t.pts]))); setTeam(""); setPledged(false); setShared(false);
+    setBump(null); setStep("pick"); announce("Demo reset");
+  };
+  const fmt = (n: number) => n.toLocaleString("en-CA");
+
+  return (
+    <>
+      <label className="pb-switch">
+        <input type="checkbox" checked={spec} onChange={(e) => { setSpec(e.target.checked); announce(e.target.checked ? "Spec view on: each state shows its role" : "Spec view off"); }} />
+        <span>Spec view: label each state</span>
+      </label>
+      <Frame label="Fictional league partner site · team pledge">
+        <div className="demo-split tp">
+          <div className="tp-board">
+            <p className="eyebrow">Live standings</p>
+            <ol className="tp-list" role="list">
+              {board.map((t, i) => (
+                <li key={t.id} className="tp-row" data-mine={t.id === team ? "" : undefined} style={{ ["--t" as string]: t.color }}>
+                  <span className="tp-rank" aria-hidden="true">{i + 1}</span>
+                  <span className="tp-dot" aria-hidden="true" />
+                  <span className="tp-name">{t.name}</span>
+                  <span className="tp-pts"><span className="sr-only">{`number ${i + 1}, `}</span>{fmt(pts[t.id])}<span className="sr-only"> points</span></span>
+                  {bump?.id === t.id && <span key={`${bump.n}-${pts[t.id]}`} className="tp-bump" aria-hidden="true">+{bump.n}</span>}
+                </li>
+              ))}
+            </ol>
+            <p className="muted tp-prize">Top team’s fans win prizes, and a donation goes to a cancer charity in their city (fictional).</p>
+          </div>
+
+          <div className="tp-panel" aria-live="polite">
+            {step === "pick" && (
+              <>
+                <h3 ref={heading} tabIndex={-1}>Your team needs you to talk about cancer screening.</h3>
+                <p className="muted">Pledge to talk to your doctor about screening, and score {TP_PLEDGE} points for your team.</p>
+                <label className="tp-lab" htmlFor="tp-team">Your team</label>
+                <select id="tp-team" className="tp-select" value={team} onChange={(e) => setTeam(e.target.value)}>
+                  <option value="">Choose a team</option>
+                  {TP_TEAMS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+                <button type="button" className="pb-ev-btn tp-cta" disabled={!team} onClick={pledge} data-cursor="Pledge">I pledge · +{TP_PLEDGE}</button>
+                <p className="tp-fine">This is health information, not medical advice. <button type="button" className="link" onClick={leave}>Screening guidelines ↗</button></p>
+              </>
+            )}
+            {step === "pledged" && (
+              <>
+                <h3 ref={heading} tabIndex={-1}>+{TP_PLEDGE} for the {name(team)}.</h3>
+                <p>Now double it. Share your pledge and score <strong>+{TP_SHARE}</strong> more.</p>
+                <button type="button" className="pb-ev-btn tp-cta" onClick={share} data-cursor="Share">Share for +{TP_SHARE}</button>
+                <div className="tp-tools"><button type="button" className="link" onClick={pledge}>Pledge again</button></div>
+              </>
+            )}
+            {step === "shared" && (
+              <>
+                <h3 ref={heading} tabIndex={-1}>Shared. +{TP_SHARE} for the {name(team)}.</h3>
+                <div className="tp-card" style={{ ["--t" as string]: TP_TEAMS.find((t) => t.id === team)?.color }}>
+                  <span className="eyebrow">Share card (fictional)</span>
+                  <strong>I just scored {TP_PLEDGE} for the {name(team)}.</strong>
+                  <span>Your move. Who are you playing for?</span>
+                </div>
+                <p className="muted">One pledge plus one share: {TP_PLEDGE + TP_SHARE} points. The share is worth twice the pledge.</p>
+                <div className="tp-tools"><button type="button" className="link" onClick={pledge}>Pledge again</button></div>
+              </>
+            )}
+            {step === "duplicate" && (
+              <>
+                <h3 ref={heading} tabIndex={-1}>You’ve already pledged for the {name(team)}.</h3>
+                <p>{shared ? "You’ve shared too. Thanks for playing: check the standings to see where your team sits." : `One pledge per fan. But your share still counts: +${TP_SHARE} for your team.`}</p>
+                {!shared && <button type="button" className="pb-ev-btn tp-cta" onClick={share}>Share for +{TP_SHARE}</button>}
+                <div className="tp-tools"><button type="button" className="link" onClick={() => setStep(shared ? "shared" : "pledged")}>Back</button></div>
+              </>
+            )}
+            {step === "leaving" && (
+              <div className="tp-notice" role="region" aria-labelledby="tp-leave-h" aria-describedby="tp-leave-p">
+                <h3 id="tp-leave-h" ref={heading} tabIndex={-1}>You’re about to leave this site.</h3>
+                <p id="tp-leave-p">The page you’re going to isn’t run by this campaign (fictional notice). Your pledge and points are saved.</p>
+                <div className="tp-tools">
+                  <button type="button" className="pb-ev-btn" onClick={() => setStep(prev)}>Stay here</button>
+                  <button type="button" className="link" onClick={() => { announce("In the real site, the external page would open now."); setStep(prev); }}>Continue</button>
+                </div>
+              </div>
+            )}
+            {spec && <code className="pb-spec">{TP_SPEC[step]}</code>}
+            {pledged && step !== "leaving" && <div className="tp-tools tp-reset"><button type="button" className="link" onClick={reset}>Reset demo</button></div>}
+          </div>
+        </div>
+      </Frame>
+      <p className="muted" style={{ marginTop: ".8rem", fontSize: ".9rem" }}>Pledge, then share: watch your team climb. Then try to pledge twice, or tap the external link: no state is a dead end.</p>
     </>
   );
 }

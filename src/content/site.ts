@@ -154,12 +154,12 @@ export const NDA_CASES: NdaCase[] = [
     id: "oncology",
     category: "Oncology screening campaign",
     metric: "56%",
-    metricText: "lower cost per pledge than 5 comparable league programs",
+    metricText: "lower cost per entry than the average of 5 other league sponsor programs",
     kind: "Result",
     deliverable: "Pledge campaign for a pro sports league partnership",
-    description: "A pledge form and live team leaderboard that turned fan rivalry into cancer-screening pledges.",
-    approved: false,
-    note: "Copydeck 4.17: confirm the campaign result can be shared publicly (PRD OQ2).",
+    description: "I made the pledge a point for your team: a live leaderboard leads, and sharing scores twice the pledge, so fans carried the reach the budget couldn’t buy.",
+    demo: "/demos/team-pledge",
+    approved: true,
   },
    /** {
     id: "vaccine",
@@ -171,7 +171,6 @@ export const NDA_CASES: NdaCase[] = [
     description: "Evidence, patient scenarios, safety and coverage in one decision-led path, with each layout matched to the type of content.",
     approved: true,
   }, */
-
 ];
 
 /**
