@@ -107,6 +107,17 @@ export const WORK = {
 // 4.17 – 4.20c. The FIRST case is the featured one (larger card, red-pen circle on its figure).
 export const NDA_CASES: NdaCase[] = [
   {
+    id: "respiratory",
+    category: "Respiratory brand",
+    metric: "26 / 26",
+    metricText: "talking-point rules worked in the developers’ first test",
+    kind: "Result",
+    deliverable: "iPad sales aid with a patient profile builder, for healthcare professionals",
+    description: "I made the coded prototype the spec: the physician builds a real patient, and each answer opens one talking point, one tap from its evidence.",
+    demo: "/demos/profile-builder",
+    approved: false,
+  },
+  {
     id: "haematology",
     category: "Haematology brand",
     metric: "≤ 2",
@@ -117,27 +128,6 @@ export const NDA_CASES: NdaCase[] = [
     demo: "/demos/two-click-map",
     approved: true,
   },
-  {
-    id: "oncology",
-    category: "Oncology screening campaign",
-    metric: "56%",
-    metricText: "lower cost per pledge than 5 comparable league programs",
-    kind: "Result",
-    deliverable: "Pledge campaign for a pro sports league partnership",
-    description: "A pledge form and live team leaderboard that turned fan rivalry into cancer-screening pledges.",
-    approved: false,
-    note: "Copydeck 4.17: confirm the campaign result can be shared publicly (PRD OQ2).",
-  },
- /** {
-    id: "vaccine",
-    category: "Vaccine brand",
-    metric: "19 / 19",
-    metricText: "desktop pages with a matching mobile design, across 14 content routes",
-    kind: "Scope",
-    deliverable: "Website for healthcare professionals",
-    description: "Evidence, patient scenarios, safety and coverage in one decision-led path, with each layout matched to the type of content.",
-    approved: true,
-  }, */
   {
     id: "psychiatry",
     category: "Psychiatry brand",
@@ -161,16 +151,27 @@ export const NDA_CASES: NdaCase[] = [
     approved: true,
   },
   {
-    id: "respiratory",
-    category: "Respiratory brand",
-    metric: "26 / 26",
-    metricText: "talking-point rules worked in the developers’ first test",
+    id: "oncology",
+    category: "Oncology screening campaign",
+    metric: "56%",
+    metricText: "lower cost per pledge than 5 comparable league programs",
     kind: "Result",
-    deliverable: "iPad sales aid with a patient profile builder, for healthcare professionals",
-    description: "I made the coded prototype the spec: the physician builds a real patient, and each answer opens one talking point, one tap from its evidence.",
-    demo: "/demos/profile-builder",
+    deliverable: "Pledge campaign for a pro sports league partnership",
+    description: "A pledge form and live team leaderboard that turned fan rivalry into cancer-screening pledges.",
     approved: false,
+    note: "Copydeck 4.17: confirm the campaign result can be shared publicly (PRD OQ2).",
   },
+   /** {
+    id: "vaccine",
+    category: "Vaccine brand",
+    metric: "19 / 19",
+    metricText: "desktop pages with a matching mobile design, across 14 content routes",
+    kind: "Scope",
+    deliverable: "Website for healthcare professionals",
+    description: "Evidence, patient scenarios, safety and coverage in one decision-led path, with each layout matched to the type of content.",
+    approved: true,
+  }, */
+
 ];
 
 /**
