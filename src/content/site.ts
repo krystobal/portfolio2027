@@ -21,9 +21,9 @@ export const SITE = {
   url: siteUrl(),
   /** false while previewing: search engines are asked not to index the site. */
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
-  title: "Christophe Nguyen | Senior Art Director, UI/UX & Design Systems", // 0.1
+  title: "Christophe Nguyen | Senior Digital Art Director, UI/UX & Design Systems, Montreal", // 0.1
   description:
-    "Montreal Senior Digital Art Director at Ogilvy specializing in UI/UX and design systems. I turn complex healthcare and brand content into clear, on-brand experiences.", // 0.2
+    "Montreal-based Senior Digital Art Director specializing in UI/UX and design systems. I turn complex healthcare and brand content into clear, on-brand experiences.", // 0.2
   tagline: "Senior Art Director | UI/UX & Design Systems", // 0.3
   email: "hello@christophenguyen.com", // 7.4
   cvPath: "/cv/christophe-nguyen-cv.pdf",

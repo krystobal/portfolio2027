@@ -5,6 +5,7 @@ import "./globals.css";
 // v2.0: site-wide additions load here, right after the design system (no longer through Contact.tsx).
 import "./v06.css";
 import { SITE } from "@/content/site";
+import { INDEXABLE } from "@/lib/seo";
 import { BOOT_SCRIPT } from "@/lib/prefs";
 import { Logo } from "@/components/Logo";
 import { Header } from "@/components/Header";
@@ -18,21 +19,30 @@ import { WalkthroughHost } from "@/components/WalkthroughHost";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { IntroSkip } from "@/components/IntroSkip";
 import { Analytics } from "@/components/Analytics";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: SITE.title,
   description: SITE.description,
   applicationName: SITE.name,
-  authors: [{ name: SITE.name }],
+  authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
-  // Preview mode: ask search engines not to index (set NEXT_PUBLIC_ALLOW_INDEXING=true at launch).
-  robots: SITE.allowIndexing ? { index: true, follow: true } : { index: false, follow: false, googleBot: { index: false, follow: false } },
+  // v3.7: indexable only on the Production deployment with NEXT_PUBLIC_ALLOW_INDEXING=true (see lib/seo.ts).
+  robots: INDEXABLE
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } }
+    : { index: false, follow: false, googleBot: { index: false, follow: false } },
   formatDetection: { telephone: false },
 };
+
 export const viewport: Viewport = {
-  themeColor: "#141210",
+  // v3.7: browser chrome follows the visitor’s theme.
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#141210" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F4EF" }, // ⚑ match your light background
+  ],
   colorScheme: "dark light",
 };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-CA" data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
@@ -57,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <IntroSkip />
         <Analytics />
         <div id="cn-announcer" className="sr-only" aria-live="polite" aria-atomic="true" />
-        {!SITE.allowIndexing && <p className="preview-ribbon glass" aria-hidden="true">Preview · not indexed</p>}
+        {!INDEXABLE && <p className="preview-ribbon glass" aria-hidden="true">Preview · not indexed</p>}
       </body>
     </html>
   );

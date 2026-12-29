@@ -1,10 +1,16 @@
 import type { NextConfig } from "next";
+
 /**
- * Preview mode (default): the site tells search engines NOT to index it, so the
- * vercel.app address never shows up in Google while you refine the site.
- * At launch, set NEXT_PUBLIC_ALLOW_INDEXING=true in Vercel (see README).
+ * Indexing (v3.7): the site is indexable only when NEXT_PUBLIC_ALLOW_INDEXING=true AND this is the
+ * Production deployment. Preview/staging deployments always send “noindex”, whatever the variable says.
+ * At launch, set NEXT_PUBLIC_ALLOW_INDEXING=true in Vercel (Production environment) and redeploy.
  */
-const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
+const isProduction = process.env.VERCEL_ENV === "production";
+const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true" && isProduction;
+
+/** ⚑ Must match SITE.url in src/content/site.ts (your one main address). */
+const SITE_URL = "https://christophenguyen.com";
+
 /**
  * Old WordPress URLs → new routes (PRD §10). Incomplete on purpose:
  * add every URL from the current sitemap before launch (npm run prelaunch).
@@ -15,7 +21,19 @@ const legacyRedirects = [
   { source: "/services", destination: "/#services" },
   { source: "/contact", destination: "/#contact" },
   { source: "/feed", destination: "/" },
+  // v3.7: Colophon page removed.
+  { source: "/colophon", destination: "/" },
 ];
+
+/**
+ * v3.7: once the site is live, the production deployment’s *.vercel.app address forwards to your
+ * domain, so Google only ever sees one copy of the site. Inactive until launch (needs allowIndexing),
+ * so your staging review keeps working.
+ */
+const hostRedirects = allowIndexing
+  ? [{ source: "/:path*", has: [{ type: "host" as const, value: "(?<host>.*)\\.vercel\\.app" }], destination: `${SITE_URL}/:path*`, permanent: true }]
+  : [];
+
 /**
  * v2.2 security: Content Security Policy, in REPORT-ONLY mode first. It blocks nothing yet; the
  * browser console lists anything it would block. Once the site runs clean, rename the header key
@@ -35,12 +53,13 @@ const csp = [
   "frame-ancestors 'self'",
   "upgrade-insecure-requests",
 ].join("; ");
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
   async redirects() {
-    return legacyRedirects.map((r) => ({ ...r, permanent: true }));
+    return [...hostRedirects, ...legacyRedirects.map((r) => ({ ...r, permanent: true }))];
   },
   async headers() {
     const base = [
@@ -57,4 +76,5 @@ const nextConfig: NextConfig = {
     return [{ source: "/(.*)", headers: base }];
   },
 };
+
 export default nextConfig;
