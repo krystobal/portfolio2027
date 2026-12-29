@@ -251,8 +251,8 @@ html:not(.ink-live) .grain { display: none; }
 /* -------------------------------------------- v2.8: brand logos -- */
 /* Monochrome logos replace the plain-text names. Colour comes from currentColor,
    so the existing hover (.brands li:hover → --signal-ink) still applies. */
-.brands li { display: flex; align-items: center; justify-content: center; min-height: 5.5rem; }
-.brand-mark { display: inline-flex; color: inherit; }
-.brand-mark svg { display: block; height: var(--h, 1.6rem); width: auto; max-width: 100%; }
-@media (max-width: 639.98px) { .brand-mark svg { height: calc(var(--h, 1.6rem) * .82); } }
+.brands li { display: flex; align-items: center; justify-content: center; min-height: 7rem; }
+.brands { --logo-scale: 1.4; }
+.brand-mark svg { display: block; height: calc(var(--h, 1.6rem) * var(--logo-scale)); width: auto; max-width: 100%; }
+@media (max-width: 639.98px) { .brand-mark svg { height: calc(var(--h, 1.6rem) * var(--logo-scale) * .82); } }
 @media (forced-colors: active) { .brand-mark { color: CanvasText; } }
