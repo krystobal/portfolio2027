@@ -6,13 +6,15 @@ import { announce } from "@/lib/announce";
 import "./demo-profile-builder.css";
 import "./demo-team-pledge.css";
 import { PatientFirst } from "./DemoHaematology";
+import { TwoSitesOneSystem } from "./DemoPsychiatry";
+import { AnyQuestion } from "./DemoDigestive";
 
 /** Decision demos (PRD §6.2). All content is fictional: “Condition A”, “Study 1”, etc. */
 export function DemoWidget({ slug }: { slug: string }) {
   if (slug === "two-click-map") return <PatientFirst />;
   if (slug === "profile-builder") return <ProfileBuilder />;
-  if (slug === "any-order-sales-aid") return <AnyOrder />;
-  if (slug === "one-system-two-conditions") return <OneSystem />;
+  if (slug === "any-order-sales-aid") return <AnyQuestion />;
+  if (slug === "one-system-two-conditions") return <TwoSitesOneSystem />;
   if (slug === "team-pledge") return <TeamPledge />;
   return null;
 }

@@ -47,7 +47,7 @@ export const DEMOS: DemoMeta[] = [
   {
     slug: "any-order-sales-aid",
     caseId: "digestive",
-    title: "Follow the doctor, not the deck",
+    title: "One iPad, any question",
     seoTitle: "Modular, non-linear iPad sales aid design",
     challenge:
       "Physicians ask questions in their own order. A linear sales aid forces the rep to skip ahead, lose their place, or ignore the question.",
@@ -61,7 +61,7 @@ export const DEMOS: DemoMeta[] = [
   {
     slug: "one-system-two-conditions",
     caseId: "psychiatry",
-    title: "One system, two conditions",
+    title: "Two sites, one system",
     seoTitle: "One design system serving two patient audiences",
     challenge:
       "One treatment, two conditions, two audiences of patients and caregivers. Two separate websites would double the work and slowly drift apart.",

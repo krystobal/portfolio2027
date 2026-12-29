@@ -1,0 +1,53 @@
+/* Digestive health demo (v3.5). Reuses .hm-controls / .hm-table and .pb-switch / .pb-spec / .chip-radio. */
+.dg-layout{display:grid;grid-template-columns:15rem 1fr;gap:1.2rem;align-items:start}
+.dg-asks ul{list-style:none;margin:.4rem 0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.dg-q{display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;text-align:left;padding:.65rem .8rem;border-radius:.7rem;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;font:inherit;font-size:.88rem;cursor:pointer;min-height:44px;transition:border-color .2s ease,background-color .2s ease}
+.dg-q:hover{border-color:var(--accent,#e0332e)}
+.dg-q[data-done]{background:color-mix(in srgb,var(--accent,#e0332e) 10%,transparent)}
+.dg-tick{color:var(--accent,#e0332e);font-weight:700}
+.dg-n{font-size:.82rem}
+
+.dg-ipad{padding:.9rem;border-radius:1.6rem;background:#1b1c1f;box-shadow:0 18px 40px rgb(0 0 0 / .3),inset 0 0 0 2px #333}
+.dg-screen{position:relative;display:flex;flex-direction:column;aspect-ratio:4/3;min-height:22rem;border-radius:.8rem;overflow:hidden;background:#f4f6f8;color:#14202b;font-size:.88rem}
+.dg-top{display:flex;align-items:center;gap:.7rem;padding:.45rem .7rem;background:#fff;border-bottom:1px solid #d8dee4}
+.dg-menu-btn{border:0;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer;min-width:36px;min-height:32px;border-radius:.4rem}
+.dg-aud{font-weight:700;padding:.1rem .5rem;border-radius:99px;background:#14202b;color:#fff;font-size:.75rem}
+.dg-pi{margin-left:auto;font-size:.72rem;text-decoration:underline}
+.dg-drawer{position:absolute;top:2.6rem;left:.5rem;z-index:4;display:flex;flex-direction:column;gap:.4rem;padding:.8rem;border-radius:.7rem;background:#fff;color:#14202b;box-shadow:0 10px 30px rgb(0 0 0 / .2);min-width:12rem}
+.dg-drawer .chip-radio span{color:#14202b}
+.dg-page{flex:1;overflow:auto;padding:1rem 1.1rem}
+.dg-page h3{margin:.1rem 0 .5rem;color:#0b3a5b}
+.dg-page h3:focus{outline:none}
+.dg-page .eyebrow,.dg-page .muted{color:#4b5a67}
+.dg-home h3{font-size:1.4rem}
+.dg-claim{font-weight:600}
+.dg-list{margin:0 0 .7rem;padding-left:1.2rem}
+.dg-more{border:1px solid #c45a12;background:#fff;color:#8a3b07;border-radius:99px;padding:.35rem .8rem;font:inherit;font-size:.8rem;cursor:pointer;margin-top:.6rem}
+.dg-stepper{display:flex;gap:.4rem;margin-bottom:.7rem}
+.dg-stepper button{width:2.2rem;height:2.2rem;border-radius:.4rem;border:0;background:#0b6fa4;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.dg-stepper button[aria-pressed="true"]{background:#c45a12}
+.dg-stage{position:relative;padding:1rem 1rem 1rem 4.5rem;border-radius:.7rem;background:#fff;border:1px solid #d8dee4;min-height:4.5rem}
+.dg-pill{position:absolute;left:1rem;top:50%;width:2.4rem;height:1rem;border-radius:99px;background:linear-gradient(90deg,#0b6fa4 50%,#c45a12 50%);transform:translateY(calc(-50% + (var(--p) - 1) * 10px)) rotate(calc(var(--p) * 25deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.dg-page .demo-bars i{background:#0b6fa4}
+.dg-page .hm-table th,.dg-page .hm-table td{border-color:#d8dee4}
+.dg-safety{padding:.4rem .8rem;background:#fff;border-top:2px solid #c45a12;font-size:.75rem}
+.dg-safety strong{color:#8a3b07;margin-right:.3rem}
+.dg-bar{display:flex;overflow-x:auto;background:#fff;border-top:1px solid #d8dee4}
+.dg-bar button{flex:1 0 auto;border:0;background:transparent;color:#14202b;font:inherit;font-size:.76rem;padding:.6rem .55rem;cursor:pointer;border-top:3px solid transparent;min-height:40px}
+.dg-bar button[aria-current="page"]{border-top-color:#c45a12;font-weight:700}
+.dg-screen[data-spec] .dg-bar button[data-shared]{background:#e6f1f8}
+.dg-scrim{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:1rem;background:rgb(10 20 30 / .45);animation:dg-fade .2s ease}
+.dg-modal{width:min(100%,26rem);max-height:100%;overflow:auto;border-radius:.8rem;background:#fff;color:#14202b;box-shadow:0 20px 40px rgb(0 0 0 / .3);border-top:6px solid #0b6fa4}
+.dg-modal>*:not(.dg-m-top):not(.dg-safety){margin-inline:1rem}
+.dg-modal h4{margin:.2rem 1rem .4rem;color:#0b3a5b}
+.dg-modal h4:focus{outline:none}
+.dg-m-top{display:flex;justify-content:space-between;align-items:center;padding:.4rem .5rem 0}
+.dg-back,.dg-x{border:0;background:transparent;color:#c45a12;font:inherit;font-weight:700;cursor:pointer;min-height:36px;min-width:36px;border-radius:.4rem}
+.dg-x{font-size:1.1rem}
+.dg-m-safety{margin-top:.9rem}
+.dg-q:focus-visible,.dg-menu-btn:focus-visible,.dg-bar button:focus-visible,.dg-more:focus-visible,.dg-stepper button:focus-visible,.dg-back:focus-visible,.dg-x:focus-visible{outline:2px solid #c45a12;outline-offset:2px}
+.dg-spec{margin-top:.6rem}
+@keyframes dg-fade{from{opacity:0}}
+@media (max-width:820px){.dg-layout{grid-template-columns:1fr}.dg-screen{aspect-ratio:auto;min-height:26rem}}
+@media (prefers-reduced-motion:reduce){.dg-pill{transition:none}.dg-scrim{animation:none}.dg-q{transition:none}}
+@media (forced-colors:active){.dg-screen,.dg-modal,.dg-drawer{background:Canvas;color:CanvasText;border:1px solid CanvasText}}
