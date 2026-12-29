@@ -55,7 +55,7 @@ export default function Home() {
       </section>
       <section className="section pull" aria-label="Design principle" data-ink="clear">
         <div className="wrap">
-          <blockquote className="pull-q rv"><p>Clarity is a design decision<span className="stop">.</span></p></blockquote>
+          <blockquote className="pull-q rv"><p>Clarity is a <b>design decision</b></p></blockquote>
         </div>
       </section>
       <section id="about" className="section" aria-labelledby="about-title" data-why={WHY.about} data-ink="deep" data-sheet>
@@ -93,7 +93,7 @@ export default function Home() {
       </section>
       <section className="section pull" aria-label="Design principle" data-ink="cloud">
         <div className="wrap">
-          <blockquote className="pull-q rv"><p>The best interface is the one nobody has to think about<span className="stop">.</span></p></blockquote>
+          <blockquote className="pull-q rv"><p>The best interface is the one <b>nobody has to think about</b></p></blockquote>
         </div>
       </section>
       <section id="brands" className="section" aria-labelledby="brands-title" data-why={WHY.brands} data-ink="clear">

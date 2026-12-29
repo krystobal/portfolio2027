@@ -256,3 +256,22 @@ html:not(.ink-live) .grain { display: none; }
 .brand-mark svg { display: block; height: calc(var(--h, 1.6rem) * var(--logo-scale)); width: auto; max-width: 100%; }
 @media (max-width: 639.98px) { .brand-mark svg { height: calc(var(--h, 1.6rem) * var(--logo-scale) * .82); } }
 @media (forced-colors: active) { .brand-mark { color: CanvasText; } }
+
+/* ------------------------------ v3.6: pull quotes, margin-note style -- */
+/* Light italic, a thin red rule on the edge, no full stop. Smaller and quieter
+   than the headlines, so the two no longer compete. */
+.section.pull { padding-block: clamp(3rem, 2rem + 3vw, 7rem); }
+.pull-q {
+  max-width: 34rem; margin: 0 0 0 auto;
+  padding-right: clamp(1rem, .6rem + 1vw, 1.75rem);
+  border-right: 2px solid var(--signal-ink);
+}
+.pull-q p {
+  margin: 0; max-width: none;
+  font-size: var(--step-2); font-weight: 300; font-style: italic;
+  letter-spacing: 0; line-height: 1.45;
+  text-align: right; text-wrap: pretty; color: var(--fg);
+}
+.pull-q p b { font-weight: 600; }
+@media (max-width: 639.98px) { .pull-q { max-width: 100%; } }
+@media (forced-colors: active) { .pull-q { border-right-color: CanvasText; } }
