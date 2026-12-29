@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { play } from "@/lib/sound";
 import { announce } from "@/lib/announce";
+import "./demo-profile-builder.css";
 
 /** Decision demos (PRD §6.2). All content is fictional: “Condition A”, “Study 1”, etc. */
 export function DemoWidget({ slug }: { slug: string }) {
@@ -63,40 +64,146 @@ function TwoClickMap() {
 }
 
 /* 2. Profile builder ------------------------------------------------------- */
-const QS = [
-  { id: "age", q: "Age group", a: ["18–40", "41–65", "65+"] },
-  { id: "flare", q: "Flare-ups in the last year", a: ["0–1", "2–3", "4 or more"] },
-  { id: "tx", q: "Current treatment", a: ["Inhaler only", "Inhaler + tablets", "Biologic"] },
+/* v3.0 · Rebuilt from the case study “The prototype that became the spec”. All copy is fictional:
+   real parameter names, rewritten insights, no study figures, fictional slide numbers. */
+type PbKey = "eos" | "feno" | "exa" | "bio" | "acq";
+type PbVals = { eos: number; feno: number; exa: number; bio: "" | "yes" | "no"; acq: number };
+const PB_DEFAULT: PbVals = { eos: 100, feno: 20, exa: 0, bio: "", acq: 1.0 };
+type PbRule = { id: string; key: PbKey; tier?: number; section: string; title: string; text: string; when: (v: PbVals) => boolean; spec: string; slide: string };
+const PB_RULES: PbRule[] = [
+  { id: "eos150", key: "eos", tier: 1, section: "Biomarkers", title: "Eosinophils 150–299", text: "A moderate eosinophil count is worth tracking over time. One reading rarely tells the whole story.", when: (v) => v.eos >= 150 && v.eos < 300, spec: "eosinophils ≥ 150 and < 300", slide: "Slide 08 · Eosinophils over time" },
+  { id: "eos300", key: "eos", tier: 2, section: "Biomarkers", title: "Eosinophils ≥ 300", text: "A higher count points to eosinophilic inflammation as a likely driver of this patient’s symptoms.", when: (v) => v.eos >= 300 && v.eos < 1500, spec: "eosinophils ≥ 300 (replaces the lower tier)", slide: "Slide 12 · Inflammation and flare-ups" },
+  { id: "eos1500", key: "eos", tier: 3, section: "Biomarkers", title: "Eosinophils ≥ 1,500", text: "A very high count can signal another eosinophil-driven disease. Worth looking beyond asthma.", when: (v) => v.eos >= 1500, spec: "eosinophils ≥ 1,500 (replaces lower tiers)", slide: "Slide 24 · Other eosinophil-driven diseases" },
+  { id: "feno", key: "feno", section: "Biomarkers", title: "FeNO ≥ 25 ppb", text: "Raised FeNO adds a second inflammation marker to the picture.", when: (v) => v.feno >= 25, spec: "FeNO ≥ 25", slide: "Slide 14 · Two markers, one picture" },
+  { id: "exa", key: "exa", section: "Exacerbations", title: "2 or more flare-ups this year", text: "Repeated flare-ups despite treatment are a signal to reassess the plan.", when: (v) => v.exa >= 2, spec: "flare-ups ≥ 2", slide: "Slide 17 · The cost of flare-ups" },
+  { id: "bioNo", key: "bio", section: "Biologic experience", title: "Never on a biologic", text: "Guidelines describe when a targeted add-on therapy may be considered.", when: (v) => v.bio === "no", spec: "biologic = No", slide: "Slide 30 · When to consider an add-on" },
+  { id: "bioYes", key: "bio", section: "Biologic experience", title: "Already on a biologic", text: "Guidelines describe how to judge the response, and when to switch.", when: (v) => v.bio === "yes", spec: "biologic = Yes", slide: "Slide 31 · Judging the response" },
+  { id: "acq", key: "acq", section: "Quality of life", title: "Control score ≥ 1.5", text: "This score suggests the asthma is not well controlled day to day.", when: (v) => v.acq >= 1.5, spec: "control score ≥ 1.5", slide: "Slide 20 · Living with poor control" },
 ];
-const CARDS = ["Flare-up reduction", "Lung function", "Steroid reduction", "Quality of life", "Safety profile", "Dosing at home"];
+const pbActive = (v: PbVals, touched: Partial<Record<PbKey, number>>) => {
+  const hits = PB_RULES.filter((r) => touched[r.key] !== undefined && r.when(v));
+  return hits.sort((a, b) => (touched[b.key] ?? 0) - (touched[a.key] ?? 0) || PB_RULES.indexOf(a) - PB_RULES.indexOf(b));
+};
+
 function ProfileBuilder() {
-  const [ans, setAns] = useState<Record<string, number>>({});
-  const done = QS.every((q) => ans[q.id] !== undefined);
-  const card = done ? CARDS[(ans.age + ans.flare * 2 + ans.tx) % CARDS.length] : null;
+  const [v, setV] = useState<PbVals>(PB_DEFAULT);
+  const [touched, setTouched] = useState<Partial<Record<PbKey, number>>>({});
+  const [open, setOpen] = useState<string | null>(null);
+  const [slide, setSlide] = useState<PbRule | null>(null);
+  const [spec, setSpec] = useState(false);
+  const [undo, setUndo] = useState<{ v: PbVals; touched: Partial<Record<PbKey, number>> } | null>(null);
+  const tick = useRef(0);
+  const back = useRef<HTMLButtonElement>(null);
+  const returnTo = useRef<string | null>(null);
+  const active = pbActive(v, touched);
+  const expanded = active.find((r) => r.id === open) ?? active[0];
+
+  const change = <K extends PbKey>(key: K, val: PbVals[K]) => {
+    const nv = { ...v, [key]: val };
+    const nt = { ...touched, [key]: ++tick.current };
+    const before = pbActive(v, touched).map((r) => r.id);
+    const now = pbActive(nv, nt);
+    setV(nv); setTouched(nt); setOpen(null); setUndo(null);
+    const fresh = now.find((r) => r.key === key && !before.includes(r.id));
+    if (fresh) { announce(`New talking point: ${fresh.title}`); play("press"); }
+  };
+  const reset = () => {
+    setUndo({ v, touched }); setV(PB_DEFAULT); setTouched({}); setOpen(null);
+    announce("Profile cleared. Undo is available.");
+  };
+  const restore = () => { if (!undo) return; setV(undo.v); setTouched(undo.touched); setUndo(null); announce("Profile restored"); };
+  const openSlide = (r: PbRule) => { returnTo.current = r.id; setSlide(r); play("press"); };
+  const closeSlide = () => { setSlide(null); play("press"); };
+
+  useEffect(() => { if (slide) back.current?.focus(); }, [slide]);
+  useEffect(() => {
+    if (slide || !returnTo.current) return;
+    document.getElementById(`pb-ev-${returnTo.current}`)?.focus();
+    returnTo.current = null;
+  }, [slide]);
+
+  const fmt = (n: number) => n.toLocaleString("en-CA");
   return (
-    <Frame label="Fictional sales aid · patient profile">
-      <div className="demo-split">
-        <form className="demo-form" onSubmit={(e) => e.preventDefault()}>
-          {QS.map((q) => (
-            <fieldset key={q.id}>
-              <legend>{q.q}</legend>
-              <div className="chips-row">
-                {q.a.map((a, i) => (
-                  <label key={a} className="chip-radio">
-                    <input type="radio" name={q.id} checked={ans[q.id] === i} onChange={() => { setAns((s) => ({ ...s, [q.id]: i })); play("press"); }} />
-                    <span>{a}</span>
-                  </label>
-                ))}
+    <>
+      <label className="pb-switch">
+        <input type="checkbox" checked={spec} onChange={(e) => { setSpec(e.target.checked); announce(e.target.checked ? "Spec view on: each talking point shows its rule" : "Spec view off"); }} />
+        <span>Spec view: show the rule behind each talking point</span>
+      </label>
+      <Frame label="Fictional iPad sales aid · patient profile builder">
+        {slide ? (
+          <div className="demo-page pb-slide">
+            <button ref={back} type="button" className="pb-back" onClick={closeSlide} data-cursor="Back">← Back to the profile</button>
+            <p className="eyebrow">{slide.slide}</p>
+            <h3>{slide.title}: the evidence</h3>
+            <p className="muted">A fictional evidence slide. In the real tool, this is the approved slide behind the talking point, with its references.</p>
+            <div className="demo-bars" aria-hidden="true"><i style={{ width: "72%" }} /><i style={{ width: "44%" }} /><i style={{ width: "58%" }} /></div>
+            <p className="muted pb-keep">Your patient is kept: {Object.keys(touched).length} of 5 values set. Go back and nothing is lost.</p>
+          </div>
+        ) : (
+          <div className="demo-split">
+            <form className="demo-form pb-form" onSubmit={(e) => e.preventDefault()}>
+              <div className="pb-field">
+                <label htmlFor="pb-eos">Blood eosinophils <output htmlFor="pb-eos">{fmt(v.eos)}{v.eos >= 1500 ? "+" : ""} cells/µL</output></label>
+                <input id="pb-eos" type="range" min={0} max={1500} step={10} value={v.eos} onChange={(e) => change("eos", Number(e.target.value))} />
               </div>
-            </fieldset>
-          ))}
-        </form>
-        <div className="demo-result" aria-live="polite">
-          {card ? (<><p className="eyebrow">Most relevant evidence</p><h3>{card}</h3><p className="muted">1 of 6 panels, chosen for the patient you described. The other 5 stay one tap away.</p></>)
-            : (<><p className="eyebrow">Build the patient</p><p className="muted">Answer {QS.length - Object.keys(ans).length} more question{QS.length - Object.keys(ans).length === 1 ? "" : "s"} to bring up the evidence that fits.</p></>)}
-        </div>
-      </div>
-    </Frame>
+              <div className="pb-field">
+                <label htmlFor="pb-feno">FeNO <output htmlFor="pb-feno">{v.feno}{v.feno >= 150 ? "+" : ""} ppb</output></label>
+                <input id="pb-feno" type="range" min={0} max={150} step={1} value={v.feno} onChange={(e) => change("feno", Number(e.target.value))} />
+              </div>
+              <div className="pb-field">
+                <span className="pb-lab" id="pb-exa-l">Flare-ups in the past year</span>
+                <div className="pb-step" role="group" aria-labelledby="pb-exa-l">
+                  <button type="button" aria-label="One fewer flare-up" disabled={v.exa <= 0} onClick={() => change("exa", Math.max(0, v.exa - 1))}>−</button>
+                  <output aria-live="polite">{v.exa}{v.exa >= 6 ? "+" : ""}</output>
+                  <button type="button" aria-label="One more flare-up" disabled={v.exa >= 6} onClick={() => change("exa", Math.min(6, v.exa + 1))}>+</button>
+                </div>
+              </div>
+              <fieldset>
+                <legend>Ever treated with a biologic?</legend>
+                <div className="chips-row">
+                  {(["yes", "no"] as const).map((b) => (
+                    <label key={b} className="chip-radio"><input type="radio" name="pb-bio" checked={v.bio === b} onChange={() => change("bio", b)} /><span>{b === "yes" ? "Yes" : "No"}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="pb-field">
+                <label htmlFor="pb-acq">Asthma control score <output htmlFor="pb-acq">{v.acq.toFixed(1)}</output></label>
+                <input id="pb-acq" type="range" min={0} max={6} step={0.1} value={v.acq} onChange={(e) => change("acq", Math.round(Number(e.target.value) * 10) / 10)} />
+              </div>
+              <div className="pb-tools">
+                <button type="button" className="link" onClick={reset} disabled={!Object.keys(touched).length}>Reset profile</button>
+                {undo && <button type="button" className="link" onClick={restore}>Undo</button>}
+              </div>
+            </form>
+            <div className="demo-result pb-result">
+              <p className="eyebrow">Talking points <span className="pb-n">{active.length}</span></p>
+              {!active.length ? (
+                <p className="muted">Change a value to describe the patient. Talking points only appear once something changes.</p>
+              ) : (
+                <ol className="pb-tps" role="list">
+                  {active.map((r) => {
+                    const isOpen = r === expanded;
+                    return (
+                      <li key={r.id} className="pb-tp" data-open={isOpen ? "" : undefined}>
+                        <button type="button" className="pb-tp-head" aria-expanded={isOpen} aria-controls={`pb-tp-${r.id}`} onClick={() => setOpen(r.id)}>
+                          <span className="pb-sec">{r.section}</span><strong>{r.title}</strong>
+                        </button>
+                        <div id={`pb-tp-${r.id}`} className="pb-tp-body" hidden={!isOpen}>
+                          <p>{r.text}</p>
+                          <button id={`pb-ev-${r.id}`} type="button" className="pb-ev-btn" onClick={() => openSlide(r)} data-cursor="Evidence">View the evidence</button>
+                        </div>
+                        {spec && <code className="pb-spec">IF {r.spec} → {r.slide}</code>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          </div>
+        )}
+      </Frame>
+      <p className="muted" style={{ marginTop: ".8rem", fontSize: ".9rem" }}>Push eosinophils past 300: the lower tier gives way. Open the evidence, then come back: the patient is still there.</p>
+    </>
   );
 }
 

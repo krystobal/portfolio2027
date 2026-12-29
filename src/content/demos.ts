@@ -33,14 +33,14 @@ export const DEMOS: DemoMeta[] = [
   {
     slug: "profile-builder",
     caseId: "respiratory",
-    title: "Six panels, one conversation",
-    seoTitle: "Interactive patient profile builder for a sales aid",
+    title: "A conversation, not a dashboard",
+    seoTitle: "Patient profile builder for an iPad sales aid: interaction design and prototype-as-spec",
     challenge:
-      "Sales reps had six clinical panels to walk through with a physician. A static sequence turns a conversation into a presentation.",
+      "Reps had a 30-page static deck they presented the same way to every physician. The brand wanted a two-way conversation built around the physician’s own patients, on an iPad platform with hard technical limits, with every word cleared by medical, legal and regulatory review.",
     decision: [
-      "I turned the panels into a short profile the rep and physician build together. Each answer narrows the evidence, and the tool brings up only the card that fits the patient they described.",
-      "The alternative was a better-designed version of the six panels. It would have looked cleaner but kept the rep talking and the physician listening.",
-      "The trade-off: less control over the order of the story. I protected it with fixed rules for what can appear, so every path stays within the approved content.",
+      "I let the patient lead. The physician describes a real patient, and each answer brings up one talking point: the newest opens, the older ones fold away. The rule I broke: show everything the data can say. A dashboard of results would have looked thorough and ended the conversation.",
+      "I kept every talking point one tap from its evidence, and one tap back. Doctors want proof the moment a claim appears; reps lose them if the patient they just built disappears. A deck is read in a fixed order. This one follows the physician’s questions.",
+      "I made the coded prototype the developers’ specification. A static handoff couldn’t describe a tool that thinks, so the prototype carried every behaviour, and it found the platform’s limits before development did. All 26 talking-point rules worked in the developers’ first test.",
     ],
     approved: false,
   },

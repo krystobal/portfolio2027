@@ -163,13 +163,13 @@ export const NDA_CASES: NdaCase[] = [
   {
     id: "respiratory",
     category: "Respiratory brand",
-    metric: "6 → 1",
-    metricText: "clinical panels turned into one tailored conversation",
-    kind: "Scope",
-    deliverable: "Interactive patient profile builder for healthcare professionals",
-    description: "A tool inside an iPad sales aid: the rep and physician build a real patient together, and each answer opens the most relevant evidence.",
+    metric: "26 / 26",
+    metricText: "talking-point rules worked in the developers’ first test",
+    kind: "Result",
+    deliverable: "iPad sales aid with a patient profile builder, for healthcare professionals",
+    description: "I made the coded prototype the spec: the physician builds a real patient, and each answer opens one talking point, one tap from its evidence.",
     demo: "/demos/profile-builder",
-    approved: true,
+    approved: false,
   },
 ];
 
