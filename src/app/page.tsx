@@ -7,6 +7,7 @@ import { Icon, SERVICE_ICON } from "@/components/BrandIcons";
 import { Settle } from "@/components/Settle";
 import { Sheets } from "@/components/Sheets";
 import { jsonLd, pageMeta } from "@/lib/seo";
+import { BrandMark } from "@/components/BrandLogos";
 import Link from "next/link";
 /** About teaser (options 1 + 2 + 6). Can move to site.ts as ABOUT.teaser later. */
 const TEASER = "Born in Belgium, based in Montreal since 2019. I make complicated health information feel simple, and spend my weekends sparring, shooting photos and exploring the city.";
@@ -99,7 +100,7 @@ export default function Home() {
         <div className="wrap">
           <header className="sec-head"><h2 id="brands-title"><Settle text={BRANDS.h2} /></h2></header>
           <ul role="list" className="brands rv-stagger">
-            {BRANDS.names.map((b) => <li key={b}>{b}</li>)}
+            {BRANDS.names.map((b) => <li key={b}><BrandMark name={b} /></li>)}
           </ul>
         </div>
       </section>

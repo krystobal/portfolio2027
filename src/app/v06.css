@@ -234,3 +234,25 @@ html:not(.ink-live) .grain { display: none; }
   .service h3 { margin-right: 0; }
   .service > p { min-height: 5lh; }
 }
+/* ------------------------------------- v2.8: services, smooth open -- */
+/* The <details> body grows from 0 to its natural height and fades in, instead of snapping.
+   Chrome/Edge animate it; browsers without support open instantly, as before.
+   Reduced motion: no animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .service details { interpolate-size: allow-keywords; }
+  .service details::details-content {
+    block-size: 0; overflow: clip; opacity: 0;
+    transition: block-size 320ms var(--ease-out-soft), opacity 220ms ease,
+                content-visibility 320ms allow-discrete;
+  }
+  .service details[open]::details-content { block-size: auto; opacity: 1; transition-delay: 0s, 80ms, 0s; }
+}
+
+/* -------------------------------------------- v2.8: brand logos -- */
+/* Monochrome logos replace the plain-text names. Colour comes from currentColor,
+   so the existing hover (.brands li:hover → --signal-ink) still applies. */
+.brands li { display: flex; align-items: center; justify-content: center; min-height: 5.5rem; }
+.brand-mark { display: inline-flex; color: inherit; }
+.brand-mark svg { display: block; height: var(--h, 1.6rem); width: auto; max-width: 100%; }
+@media (max-width: 639.98px) { .brand-mark svg { height: calc(var(--h, 1.6rem) * .82); } }
+@media (forced-colors: active) { .brand-mark { color: CanvasText; } }
