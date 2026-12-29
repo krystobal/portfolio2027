@@ -19,8 +19,8 @@ export const DEMOS: DemoMeta[] = [
   {
     slug: "two-click-map",
     caseId: "haematology",
-    title: "Two clicks to anything",
-    seoTitle: "Two-click information architecture for a clinical evidence website",
+    title: "Pick the patient, not the trial",
+    seoTitle: "Evidence-heavy HCP website: patient-first navigation, chart system and mobile re-composition",
     challenge:
       "A website for doctors had to hold more than 70 screens of clinical trial data. The risk: a deep, study-shaped menu that only the brand team could navigate.",
     decision: [

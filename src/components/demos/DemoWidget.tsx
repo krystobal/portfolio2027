@@ -5,10 +5,11 @@ import { play } from "@/lib/sound";
 import { announce } from "@/lib/announce";
 import "./demo-profile-builder.css";
 import "./demo-team-pledge.css";
+import { PatientFirst } from "./DemoHaematology";
 
 /** Decision demos (PRD §6.2). All content is fictional: “Condition A”, “Study 1”, etc. */
 export function DemoWidget({ slug }: { slug: string }) {
-  if (slug === "two-click-map") return <TwoClickMap />;
+  if (slug === "two-click-map") return <PatientFirst />;
   if (slug === "profile-builder") return <ProfileBuilder />;
   if (slug === "any-order-sales-aid") return <AnyOrder />;
   if (slug === "one-system-two-conditions") return <OneSystem />;
@@ -22,48 +23,6 @@ const Frame = ({ label, children }: { label: string; children: React.ReactNode }
     <div className="demo-body">{children}</div>
   </div>
 );
-
-/* 1. Two clicks to anything ------------------------------------------------ */
-const PATHS = { "Newly diagnosed": ["Key results", "Study design", "Safety", "Dosing", "Patient support"], "Previously treated": ["Key results", "Study design", "Safety", "Switching", "Patient support"] };
-type PathName = keyof typeof PATHS;
-function TwoClickMap() {
-  const [path, setPath] = useState<PathName | null>(null);
-  const [page, setPage] = useState<string | null>(null);
-  const clicks = (path ? 1 : 0) + (page ? 1 : 0);
-  return (
-    <Frame label="Fictional HCP website">
-      <nav aria-label="Demo breadcrumb" className="demo-crumbs">
-        <button type="button" className="link" onClick={() => { setPath(null); setPage(null); }}>Home</button>
-        {path && <><span aria-hidden="true">/</span><button type="button" className="link" onClick={() => setPage(null)}>{path}</button></>}
-        {page && <><span aria-hidden="true">/</span><span aria-current="page">{page}</span></>}
-        <span className="demo-count" aria-live="polite">{clicks} of 2 clicks</span>
-      </nav>
-      {!path && (
-        <div className="demo-cards">
-          <p className="demo-q">Which patient are you treating?</p>
-          {(Object.keys(PATHS) as PathName[]).map((p) => (
-            <button key={p} type="button" className="demo-card" data-cursor="Click 1" onClick={() => { setPath(p); play("press"); }}>
-              <strong>{p}</strong><span>Headline result: 64% response at week 24 (fictional)</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {path && !page && (
-        <div className="demo-cards">
-          <p className="demo-q">{path}: every topic is one level down.</p>
-          {PATHS[path].map((t) => <button key={t} type="button" className="demo-card sm" data-cursor="Click 2" onClick={() => { setPage(t); play("press"); announce(`${t}. Reached in 2 clicks.`); }}><strong>{t}</strong></button>)}
-        </div>
-      )}
-      {path && page && (
-        <div className="demo-page">
-          <h3>{page}</h3>
-          <p className="muted">You are 2 clicks from the home page. Every page on this site is.</p>
-          <div className="demo-bars" aria-hidden="true"><i style={{ width: "64%" }} /><i style={{ width: "38%" }} /><i style={{ width: "82%" }} /></div>
-        </div>
-      )}
-    </Frame>
-  );
-}
 
 /* 2. Profile builder ------------------------------------------------------- */
 /* v3.0 · Rebuilt from the case study “The prototype that became the spec”. All copy is fictional:
