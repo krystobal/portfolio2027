@@ -24,7 +24,6 @@ export function Footer() {
           <div>
             <h2>This site</h2>
             <ul role="list">
-              <li><Link href="/colophon">How this site is built</Link></li>
               <li><Link href="/archive">Earlier projects</Link></li>
               <li><Link href="/privacy">Privacy</Link></li>
             </ul>
