@@ -1,14 +1,16 @@
 "use client";
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ratioOf, type PlaygroundItem } from "@/content/playground";
+import { CATEGORIES, inCategory, ratioOf, type Kind, type PlaygroundItem } from "@/content/playground";
 import { IconArrow, IconClose } from "./Icons";
 import { play } from "@/lib/sound";
 import { announce } from "@/lib/announce";
 import { track } from "@/lib/track";
 import "./playground-legibility.css";
+import "./playground-filter.css";
 
 type Mode = "canvas" | "grid" | "list";
+type Filter = Kind | "all";
 const MODES: { id: Mode; label: string }[] = [
   { id: "canvas", label: "Canvas" },
   { id: "grid", label: "Grid" },
@@ -20,6 +22,11 @@ const TILE_AREA = 3 * UNIT * 3.6 * UNIT, TILE_MAX_H = 5.4 * UNIT;
 /** Grid: masonry columns at least this wide. */
 const GRID_MIN_COL = 256;
 
+/** Filter <-> address bar: /playground?filter=photography */
+const slugOf = (f: Filter) => (f === "all" ? null : CATEGORIES.find((c) => c.id === f)?.slug ?? null);
+const fromSlug = (s: string | null): Filter => CATEGORIES.find((c) => c.slug === s)?.id ?? "all";
+/** What visitors see for a type: the same label as its filter pill (e.g. Code → “Code & Interaction”). */
+const labelOf = (k: Kind) => CATEGORIES.find((c) => c.id === k)?.label ?? k;
 /**
  * Playground (PRD §6.4).
  * - Segmented view control: the selected view is always visible.
@@ -28,12 +35,26 @@ const GRID_MIN_COL = 256;
  * - Canvas: pointer capture only starts after a 6 px drag, so a plain click opens the piece.
  * - Grid: masonry, filled left to right so the reading and Tab order follow the list order.
  * - Viewer is a native modal dialog (frosted glass); the Signal cursor moves into it.
+ * - v2.9 Category filter: one category at a time, synced with ?filter=…, shown only when
+ *   2+ categories have pieces. Filtering never reshuffles the Canvas order. The viewer’s
+ *   previous/next stay inside the current filter.
  */
 export function Playground({ items }: { items: PlaygroundItem[] }) {
   const [mode, setMode] = useState<Mode>("canvas");
   const [open, setOpen] = useState<number | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [filtered, setFiltered] = useState(false); // true after the first filter change: enables the enter animation
   const viewer = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+
+  // Categories that actually have pieces, with counts. The bar only shows when there are 2 or more.
+  const cats = useMemo(
+    () => CATEGORIES.map((c) => ({ ...c, count: items.filter((it) => inCategory(it, c.id)).length })).filter((c) => c.count > 0),
+    [items],
+  );
+  const showFilter = cats.length >= 2;
+  const matches = useCallback((it: PlaygroundItem) => filter === "all" || inCategory(it, filter), [filter]);
+
   // Canvas only: real pieces get a fresh random order on every page load (placeholders stay last).
   // Shuffled after mount so server and client render the same first frame (no hydration mismatch).
   // Grid and List keep the content order, so reading and Tab order stay predictable.
@@ -46,8 +67,36 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
     }
     setCanvasItems([...real, ...items.filter((p) => p.placeholder)]);
   }, [items]);
-
   useEffect(() => { if (!matchMedia("(pointer: fine)").matches) setMode("grid"); }, []);
+
+  // Read the filter from the address on load, and follow the browser’s back/forward buttons.
+  useEffect(() => {
+    const read = () => {
+      const f = fromSlug(new URLSearchParams(location.search).get("filter"));
+      setFilter(f === "all" || items.some((it) => inCategory(it, f)) ? f : "all");
+    };
+    read();
+    addEventListener("popstate", read);
+    return () => removeEventListener("popstate", read);
+  }, [items]);
+
+  const visible = useMemo(() => items.filter(matches), [items, matches]);
+  const visibleCanvas = useMemo(() => canvasItems.filter(matches), [canvasItems, matches]);
+
+  const choose = (f: Filter) => {
+    if (f === filter) return;
+    setFilter(f);
+    setFiltered(true);
+    const url = new URL(location.href);
+    const slug = slugOf(f);
+    if (slug) url.searchParams.set("filter", slug); else url.searchParams.delete("filter");
+    history.pushState(null, "", url);
+    const n = f === "all" ? items.length : items.filter((it) => inCategory(it, f)).length;
+    const label = f === "all" ? "" : `${CATEGORIES.find((c) => c.id === f)!.label.toLowerCase()} `;
+    announce(`Showing ${n} ${label}${n === 1 ? "piece" : "pieces"}`);
+    play("press");
+    track("playground_filter", { category: slug ?? "all" });
+  };
 
   const show = useCallback((i: number, from?: HTMLElement | null) => {
     if (from) opener.current = from;
@@ -56,26 +105,28 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
     play("press");
     track("playground_open", { id: items[i].id });
   }, [items]);
-
   useEffect(() => {
     const d = viewer.current!;
     const onClose = () => { setOpen(null); opener.current?.focus({ preventScroll: true }); };
     d.addEventListener("close", onClose);
     return () => d.removeEventListener("close", onClose);
   }, []);
-
+  // Previous/next move through the pieces of the current filter only.
   const step = (dir: 1 | -1) => setOpen((i) => {
     if (i === null) return i;
-    const n = (i + dir + items.length) % items.length;
-    announce(`${items[n].title}, ${n + 1} of ${items.length}`);
+    const pool = items.map((_, k) => k).filter((k) => matches(items[k]));
+    if (!pool.length) return i;
+    const at = Math.max(0, pool.indexOf(i));
+    const p = (at + dir + pool.length) % pool.length;
+    const n = pool[p];
+    announce(`${items[n].title}, ${p + 1} of ${pool.length}`);
     return n;
   });
-
   const item = open !== null ? items[open] : null;
   const ar = item ? ratioOf(item) : 1.6;
 
   return (
-    <div className="pg">
+    <div className="pg" data-filtered={filtered ? "" : undefined}>
       <div className="pg-bar">
         <fieldset className="seg">
           <legend className="sr-only">View</legend>
@@ -87,27 +138,37 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
             </label>
           ))}
         </fieldset>
+        {showFilter && (
+          <div className="pg-filter" role="group" aria-label="Filter by category">
+            <button type="button" className="pg-chip" aria-pressed={filter === "all"} onClick={() => choose("all")} data-cursor="All">
+              All<span className="pg-count" aria-hidden="true">{items.length}</span>
+            </button>
+            {cats.map((c) => (
+              <button key={c.id} type="button" className="pg-chip" aria-pressed={filter === c.id} onClick={() => choose(c.id)} data-cursor={c.label}>
+                {c.label}<span className="pg-count"><span className="sr-only">, </span>{c.count}<span className="sr-only"> pieces</span></span>
+              </button>
+            ))}
+          </div>
+        )}
         <p className="pg-hint" aria-live="polite">
           {mode === "canvas" ? "Drag, scroll or use the arrow keys to explore. Click a piece to open it." : mode === "grid" ? "Every piece at a glance. Select one to open it." : "Titles and types only, quickest to scan."}
         </p>
       </div>
-
-      {mode === "canvas" && <Canvas items={canvasItems} onOpen={(i, el) => show(items.indexOf(canvasItems[i]), el)} />}
-      {mode === "grid" && <Masonry items={items} onOpen={show} />}
+      {mode === "canvas" && <Canvas items={visibleCanvas} onOpen={(i, el) => show(items.indexOf(visibleCanvas[i]), el)} />}
+      {mode === "grid" && <Masonry items={visible} onOpen={(i, el) => show(items.indexOf(visible[i]), el)} />}
       {mode === "list" && (
         <ol role="list" className="pg-list">
-          {items.map((it, i) => (
+          {visible.map((it, i) => (
             <li key={it.id}>
-              <button type="button" onClick={(e) => show(i, e.currentTarget)} data-cursor="View">
+              <button type="button" onClick={(e) => show(items.indexOf(it), e.currentTarget)} data-cursor="View">
                 <span className="n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <span className="t">{it.title}</span>
-                <span className="k">{it.kind}</span>
+                <span className="k">{labelOf(it.kind)}</span>
               </button>
             </li>
           ))}
         </ol>
       )}
-
       <dialog ref={viewer} className="viewer glass glass-strong" aria-labelledby="pg-v-title"
         onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); step(1); } if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } }}
         onClick={(e) => { if (e.target === e.currentTarget) viewer.current?.close(); }}>
@@ -120,7 +181,7 @@ export function Playground({ items }: { items: PlaygroundItem[] }) {
             <div className="viewer-bar">
               <div>
                 <h2 id="pg-v-title" style={{ fontSize: "var(--step-2)" }}>{item.title}</h2>
-                <p className="muted">{item.kind} · {item.caption}</p>
+                <p className="muted">{labelOf(item.kind)} · {item.caption}</p>
               </div>
               <div className="btn-row">
                 {item.href && (<a href={item.href} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-primary" data-cursor="Open ↗" data-umami-event="playground_link">Open the app<span className="sr-only"> (opens in a new tab)</span></a>)}
@@ -168,7 +229,6 @@ function Masonry({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: numbe
     });
     return { tiles, H: Math.max(0, ...heights) - gap };
   }, [items, width, gap]);
-
   return (
     <ul ref={box} role="list" className="pg-grid pg-masonry" style={layout ? { height: layout.H } : undefined} data-ready={layout ? "" : undefined}>
       {items.map((it, i) => {
@@ -178,7 +238,7 @@ function Masonry({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: numbe
             <button type="button" className="pg-tile" style={{ ["--hue" as string]: it.hue, ["--ar" as string]: ratioOf(it) }} onClick={(e) => onOpen(i, e.currentTarget)} data-cursor="View">
               <Media it={it} sizes={`(max-width: 640px) 100vw, ${Math.ceil(r?.w ?? 400)}px`} />
               <span className="pg-shade" aria-hidden="true" />
-                <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
+              <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{labelOf(it.kind)}</span></span>
             </button>
           </li>
         );
@@ -192,7 +252,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
   const box = useRef<HTMLDivElement>(null);
   const plane = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0 });
-
   const layout = useMemo(() => {
     const heights = Array.from({ length: COLS }, (_, c) => PAD + [0, 140, 60, 200, 30, 120][c]);
     const tiles = items.map((it) => {
@@ -210,7 +269,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
     });
     return { tiles, W: PAD * 2 + COLS * COL_W + (COLS - 1) * GAP, H: Math.max(...heights) + PAD };
   }, [items]);
-
   const apply = useCallback(() => {
     const b = box.current, p = plane.current;
     if (!b || !p) return;
@@ -220,7 +278,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
     pos.current.y = minY === 0 ? maxY : Math.max(minY, Math.min(0, pos.current.y));
     p.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
   }, [layout]);
-
   useEffect(() => {
     const b = box.current!;
     pos.current = { x: (b.clientWidth - layout.W) / 2, y: -60 };
@@ -278,16 +335,14 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
       removeEventListener("resize", onResize);
     };
   }, [apply, layout]);
-
   const onKey = (e: React.KeyboardEvent) => {
     if (e.target !== box.current) return;
-    const k = { ArrowLeft: [120, 0], ArrowRight: [-120, 0], ArrowUp: [0, 120], ArrowDown: [0, -120] }[e.key];
+    const k = ({ ArrowLeft: [120, 0], ArrowRight: [-120, 0], ArrowUp: [0, 120], ArrowDown: [0, -120] } as Record<string, number[]>)[e.key];
     if (!k) return;
     e.preventDefault();
     pos.current.x += k[0]; pos.current.y += k[1];
     apply();
   };
-
   const onFocus = (e: React.FocusEvent) => {
     const t = e.target as HTMLElement;
     // Keyboard only: panning on a mouse click would move the tile out from under the pointer.
@@ -298,7 +353,6 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
     apply();
     b.scrollTop = 0; b.scrollLeft = 0;
   };
-
   return (
     <div ref={box} className="pg-canvas" tabIndex={0} role="region" aria-label="Playground canvas. Use the arrow keys to move around, or Tab through the pieces." data-lenis-prevent data-cursor="Drag" onKeyDown={onKey} onFocus={onFocus}>
       <div ref={plane} className="pg-plane" style={{ width: layout.W, height: layout.H }}>
@@ -310,7 +364,7 @@ function Canvas({ items, onOpen }: { items: PlaygroundItem[]; onOpen: (i: number
               onClick={(e) => onOpen(i, e.currentTarget)}>
               <Media it={it} sizes={`${r.w}px`} />
               <span className="pg-shade" aria-hidden="true" />
-                <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{it.kind}</span></span>
+              <span className="cap"><span>{it.title}</span><span><span className="sr-only">, </span>{labelOf(it.kind)}</span></span>
             </button>
           );
         })}

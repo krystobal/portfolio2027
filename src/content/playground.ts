@@ -12,10 +12,13 @@
  * Sizes are automatic: the site reads each image’s real proportions when it builds, and every
  * view (Canvas, Grid, viewer) follows them, uncropped. Only set w / h to override.
  */
+export type Kind = "Photography" | "Design" | "Code";
 export type PlaygroundItem = {
   id: string;
   title: string;
-  kind: "Photography" | "Design" | "Code";
+  kind: Kind;
+  /** Optional: extra filter categories. The piece also shows under these. */
+  also?: Kind[];
   /** Optional: where the photo was taken. Shown next to the type in the viewer. */
   location?: string;
   /** The description shown in the viewer. */
@@ -38,6 +41,13 @@ export type PlaygroundItem = {
 /** Width ÷ height used by every view: override (w/h) → real image size → 4:5. */
 export const ratioOf = (it: PlaygroundItem) =>
   it.w && it.h ? it.w / it.h : it.width && it.height ? it.width / it.height : 4 / 5;
+/** Filter categories, in the order of the pills. Label = what visitors see; slug = the ?filter= address. */
+export const CATEGORIES: { id: Kind; label: string; slug: string }[] = [
+  { id: "Photography", label: "Photography", slug: "photography" },
+  { id: "Design", label: "Design", slug: "design" },
+  { id: "Code", label: "Code & Interaction", slug: "code" },
+];
+export const inCategory = (it: PlaygroundItem, c: Kind) => it.kind === c || !!it.also?.includes(c);
 const REAL_PIECES: PlaygroundItem[] = [
   {
     id: "hypotatic",

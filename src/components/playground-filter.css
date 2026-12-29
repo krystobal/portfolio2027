@@ -1,0 +1,38 @@
+/* ------------------------------------------- v2.9: Playground category filter -- */
+/* Pills: one row; scrolls sideways on narrow screens instead of wrapping. */
+.pg-filter {
+  display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none;
+  padding-block: .25rem; margin-inline: -.25rem; padding-inline: .25rem;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+}
+.pg-filter::-webkit-scrollbar { display: none; }
+@media (min-width: 640px) { .pg-filter { -webkit-mask-image: none; mask-image: none; flex-wrap: wrap; overflow: visible; } }
+
+.pg-chip {
+  flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+  padding: .5rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+  background: transparent; color: var(--fg); font: 600 .95rem/1 var(--font-sans); cursor: pointer;
+  transition: border-color var(--dur-base), background-color var(--dur-base), color var(--dur-base);
+}
+.pg-chip:hover { border-color: var(--signal); }
+.pg-chip[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.pg-chip:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.pg-count { font: 500 .8em/1 var(--font-mono); opacity: .6; font-variant-numeric: tabular-nums; }
+.pg-chip[aria-pressed="true"] .pg-count { opacity: .75; }
+
+/* Smooth re-layout after a filter change (Grid): tiles glide to their new place, new ones fade in.
+   Only after the first filter change, so the page load itself is unchanged. */
+@media (prefers-reduced-motion: no-preference) {
+  .pg[data-filtered] .pg-masonry[data-ready] > li { transition: transform 450ms var(--ease-out-soft); }
+  .pg[data-filtered] .pg-masonry[data-ready] > li,
+  .pg[data-filtered] .pg-plane > .pg-tile,
+  .pg[data-filtered] .pg-list > li { animation: pg-in 380ms var(--ease-out-soft) both; }
+  .pg[data-filtered] .pg-masonry[data-ready] { transition: height 450ms var(--ease-out-soft); }
+}
+@keyframes pg-in { from { opacity: 0; } }
+
+@media (forced-colors: active) {
+  .pg-chip { border-color: ButtonText; }
+  .pg-chip[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; }
+}
