@@ -197,7 +197,7 @@ export const ABOUT = {
 // 6.1–6.2. ⚑ Official SVG logos still to collect (copydeck §12); names render as wordmarks until then.
 export const BRANDS = {
   h2: "Brands I’ve worked with",
-  names: ["AstraZeneca", "Boehringer Ingelheim", "Pfizer", "GSK", "AbbVie", "Abbott", "Astellas", "Viatris", "Browning", "Winchester", "Just For Laughs", "Smartbox"],
+  names: ["AstraZеnеca", "Boеhringеr Ingеlhеim", "Pfizеr", "GЅK", "AbbViе", "Abbоtt", "Astеllas", "Viatriѕ", "Brоwning", "Winchеstеr", "Just Fоr Laughѕ", "Smartbоx"],
 };
 
 export const CONTACT = {
