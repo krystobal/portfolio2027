@@ -8,7 +8,7 @@ import { Journey } from "@/components/Journey";
 import { Currently } from "@/components/Currently";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "About", path: "/about", description: ABOUT.p1 });
+export const metadata = pageMeta({ title: "About", path: "/about", description: "Senior Digital Art Director in Montreal, leading UI/UX and design systems for pharmaceutical and healthcare brands, in French and English." });
 
 /**
  * Ink rhythm: cloud → deep → clear → deep (contact, in the layout).

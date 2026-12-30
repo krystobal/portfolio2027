@@ -28,7 +28,7 @@ export const DEMOS: DemoMeta[] = [
       "The alternative was to mirror the structure of the trials themselves. It would have been faster to approve, but it asked doctors to learn our structure instead of using theirs.",
       "The trade-off: some content appears in both paths. I accepted that duplication, kept it in one shared component, and put the headline results on each path’s first screen so the answer comes before the detail.",
     ],
-    approved: false,
+    approved: true,
   },
   {
     slug: "profile-builder",
@@ -42,7 +42,7 @@ export const DEMOS: DemoMeta[] = [
       "I kept every talking point one tap from its evidence, and one tap back. Doctors want proof the moment a claim appears; reps lose them if the patient they just built disappears. A deck is read in a fixed order. This one follows the physician’s questions.",
       "I made the coded prototype the developers’ specification. A static handoff couldn’t describe a tool that thinks, so the prototype carried every behaviour, and it found the platform’s limits before development did. All 26 talking-point rules worked in the developers’ first test.",
     ],
-    approved: false,
+    approved: true,
   },
   {
     slug: "any-order-sales-aid",
@@ -56,7 +56,7 @@ export const DEMOS: DemoMeta[] = [
       "The alternative was a single approved flow with a table of contents. Simpler to review, but it treats the doctor’s question as an interruption.",
       "The trade-off: every module has to stand on its own, which means more review work up front. One system of modules and rules kept that manageable.",
     ],
-    approved: false,
+    approved: true,
   },
   {
     slug: "one-system-two-conditions",
@@ -70,7 +70,7 @@ export const DEMOS: DemoMeta[] = [
       "The alternative was two websites sharing a style guide. More freedom for each, but every update would happen twice and the two would diverge.",
       "The trade-off: each condition gets less visual freedom. Plain, accessible language and a shared structure made that a benefit for readers, not a compromise.",
     ],
-    approved: false,
+    approved: true,
   },
   {
     slug: "team-pledge",
@@ -85,7 +85,7 @@ export const DEMOS: DemoMeta[] = [
       "I designed the edges as carefully as the hero. A duplicate entry, a confirmation or a legal exit notice can each end a journey. Here each one leads somewhere: back to the leaderboard, or on to the share.",
       "Reading the result honestly: the 56% lower cost per entry is a campaign result, shaped by media, prizes and partners as well as design. There was no A/B test. What the experience owns is the part after the click: 2.14% of visitors pledged, and 11% of them shared.",
     ],
-    approved: false,
+    approved: true,
   },
 ];
 

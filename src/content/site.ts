@@ -21,7 +21,7 @@ export const SITE = {
   url: siteUrl(),
   /** false while previewing: search engines are asked not to index the site. */
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
-  title: "Christophe Nguyen | Senior Digital Art Director, UI/UX & Design Systems, Montreal", // 0.1
+  title: "Christophe Nguyen | Senior Digital Art Director, Montreal", // 0.1
   description:
     "Montreal-based Senior Digital Art Director specializing in UI/UX and design systems. I turn complex healthcare and brand content into clear, on-brand experiences.", // 0.2
   tagline: "Senior Art Director | UI/UX & Design Systems", // 0.3
@@ -115,7 +115,7 @@ export const NDA_CASES: NdaCase[] = [
     deliverable: "iPad sales aid with a patient profile builder, for healthcare professionals",
     description: "I made the coded prototype the spec: the physician builds a real patient, and each answer opens one talking point, one tap from its evidence.",
     demo: "/demos/profile-builder",
-    approved: false,
+    approved: true,
   },
     {
     id: "oncology",
