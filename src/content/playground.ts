@@ -61,6 +61,17 @@ const REAL_PIECES: PlaygroundItem[] = [
     placeholder: false,
   },
   {
+    id: "morpion",
+    title: "Morpion",
+    kind: "Code",
+    caption: "Play infinite 5-in-a-row Morpion on vintage graph paper",
+    src: "/playground/morpion.png",
+    alt: "Morpion game on cream graph paper: hand-drawn red crosses and blue circles, with five circles joined by a winning line, the message “Le Crayonneur wins! · 30 moves” and a Play again button at the top",
+    href: "https://morpion.ai.studio/",
+    hue: 20,
+    placeholder: false,
+  },
+  {
     id: "afternoon-run-on-the-frozen-lake",
     title: "Afternoon run on the frozen lake",
     kind: "Photography",
