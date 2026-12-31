@@ -72,6 +72,17 @@ const REAL_PIECES: PlaygroundItem[] = [
     placeholder: false,
   },
   {
+    id: "resuloom",
+    title: "Resuloom",
+    kind: "Code",
+    caption: "Editorial AI-powered resume builder with curated modern templates, job-post tailoring, real-time ATS optimization scoring, and PDF/DOCX exports.",
+    src: "/playground/resuloom.png",
+    alt: "Resuloom setup screen on a warm off-white background: the headline “Set up your first resume” above two cards, “Upload an existing resume” and “Start from scratch”, with a three-step progress bar at the top",
+    href: "https://resuloom.ai.studio/",
+    hue: 20,
+    placeholder: false,
+  },
+  {
     id: "afternoon-run-on-the-frozen-lake",
     title: "Afternoon run on the frozen lake",
     kind: "Photography",
