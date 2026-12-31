@@ -38,7 +38,7 @@ export const viewport: Viewport = {
   // v3.7: browser chrome follows the visitor’s theme.
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#141210" },
-    { media: "(prefers-color-scheme: light)", color: "#F6F4EF" }, // ⚑ match your light background
+    { media: "(prefers-color-scheme: light)", color: "#F3EFE9" }, // matches --bg in the light theme
   ],
   colorScheme: "dark light",
 };

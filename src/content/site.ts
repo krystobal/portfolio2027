@@ -24,7 +24,7 @@ export const SITE = {
   title: "Christophe Nguyen | Senior Digital Art Director, Montreal", // 0.1
   description:
     "Montreal-based Senior Digital Art Director specializing in UI/UX and design systems. I turn complex healthcare and brand content into clear, on-brand experiences.", // 0.2
-  tagline: "Senior Art Director | UI/UX & Design Systems", // 0.3
+  tagline: "Senior Digital Art Director | UI/UX & Design Systems", // 0.3
   email: "hello@christophenguyen.com", // 7.4
   cvPath: "/cv/christophe-nguyen-cv.pdf",
   locale: "en_CA",
@@ -104,7 +104,7 @@ export const WORK = {
   cta: "Get in touch", // 4.21
 };
 
-// 4.17 – 4.20c. The FIRST case is the featured one (larger card, red-pen circle on its figure).
+// 4.17 – 4.20c. The FIRST case is the featured one (larger card, metric set in brand red, no marker).
 export const NDA_CASES: NdaCase[] = [
   {
     id: "respiratory",

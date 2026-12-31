@@ -4,8 +4,6 @@
    so these rules take precedence over the design system in globals.css.
    ========================================================================== */
 
-:root { --signal-ink: #ff5a3c; }
-:root[data-theme="light"] { --signal-ink: #c81e0a; }
 
 /* ---------------------------------------------------- headline motion -- */
 .sec-head h2, .about-copy h2, .split-h, .decision > h2, .page-head h1, .demo-head h1 { animation: none; }
@@ -49,9 +47,9 @@
 .email-line a { transition: border-color .3s; }
 .case:hover, .case:focus-within { border-color: color-mix(in oklab, var(--signal) 55%, var(--line-strong)); }
 .brands li { transition: color .3s; }
-.brands li:hover { color: var(--signal-ink); }
+.brands li:hover { color: var(--signal-text); }
 .glass::after { background: radial-gradient(220px circle at var(--gx, -999px) var(--gy, -999px), color-mix(in oklab, var(--signal) 55%, var(--fg)), transparent 70%); }
-.timeline .place .period { color: var(--signal-ink); }
+.timeline .place .period { color: var(--signal-text); }
 
 /* ------------------------------------------------- timeline progress -- */
 #timeline .tl-line { display: block; animation: none; transform-origin: top; transform: scaleY(var(--p, 0)); }
@@ -250,7 +248,7 @@ html:not(.ink-live) .grain { display: none; }
 
 /* -------------------------------------------- v2.8: brand logos -- */
 /* Monochrome logos replace the plain-text names. Colour comes from currentColor,
-   so the existing hover (.brands li:hover → --signal-ink) still applies. */
+   so the existing hover (.brands li:hover → --signal-text) still applies. */
 .brands li { display: flex; align-items: center; justify-content: center; min-height: 7rem; }
 .brands { --logo-scale: 1.4; }
 .brand-mark svg { display: block; height: calc(var(--h, 1.6rem) * var(--logo-scale)); width: auto; max-width: 100%; }
@@ -264,7 +262,7 @@ html:not(.ink-live) .grain { display: none; }
 .pull-q {
   max-width: 100%; margin: 0 0 0 auto; width: fit-content;
   padding-right: clamp(1rem, .6rem + 1vw, 1.75rem);
-  border-right: 2px solid var(--signal-ink);
+  border-right: 2px solid var(--signal-text);
 }
 .pull-q p {
   margin: 0; max-width: none;

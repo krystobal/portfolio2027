@@ -12,7 +12,7 @@ export const contentType = "image/png";
 
 const RED = "#F4250E"; // brand red
 const BG = "#141210";  // matches themeColor in layout.tsx
-const FG = "#F1EFE9";
+const FG = "#F3EFE9";
 
 export default function Image() {
   return new ImageResponse(

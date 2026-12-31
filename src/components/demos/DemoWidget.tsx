@@ -176,7 +176,7 @@ function ProfileBuilder() {
 const TP_TEAMS = [
   { id: "harbour", name: "Harbour Gulls", color: "#3f6fd8", pts: 4325 },
   { id: "summit", name: "Summit Lynx", color: "#23775a", pts: 4150 },
-  { id: "prairie", name: "Prairie Bison", color: "#b4682a", pts: 3975 },
+  { id: "prairie", name: "Prairie Bison", color: "#a65f25", pts: 3975 },
   { id: "river", name: "River Otters", color: "#6c4fb8", pts: 3800 },
   { id: "iron", name: "Ironwood Elk", color: "#5b6573", pts: 3550 },
 ];
@@ -312,61 +312,3 @@ function TeamPledge() {
   );
 }
 
-/* 3. Any-order sales aid --------------------------------------------------- */
-const MODS = [
-  { q: "How fast does it work?", a: "Symptom relief from week 2 in Study 1 (fictional).", ref: "Study 1. Fictional Journal of Medicine. 2025;1:1–10." },
-  { q: "What about side effects?", a: "Most common: mild nausea in 6% of patients (fictional).", ref: "Study 2. Fictional Clinical Review. 2025;2:11–20." },
-  { q: "Who is it for?", a: "Adults with Condition A who need more than diet changes (fictional).", ref: "Product information, fictional." },
-  { q: "How is it taken?", a: "One capsule with each meal (fictional).", ref: "Product information, fictional." },
-];
-function AnyOrder() {
-  const [cur, setCur] = useState<number | null>(null);
-  const [seen, setSeen] = useState<number[]>([]);
-  return (
-    <Frame label="Fictional iPad sales aid">
-      <p className="demo-q">The doctor asks. Tap their question, in any order.</p>
-      <div className="demo-cards four">
-        {MODS.map((m, i) => (
-          <button key={m.q} type="button" className="demo-card sm" aria-pressed={cur === i} data-cursor="Open" onClick={() => { setCur(i); setSeen((s) => (s.includes(i) ? s : [...s, i])); play("press"); }}>
-            <strong>{m.q}</strong>{seen.includes(i) && <span>Opened {seen.indexOf(i) + 1}{["st", "nd", "rd", "th"][Math.min(seen.indexOf(i), 3)]}</span>}
-          </button>
-        ))}
-      </div>
-      {cur !== null && (
-        <div className="demo-page" aria-live="polite">
-          <h3>{MODS[cur].q}</h3>
-          <p>{MODS[cur].a}<sup>1</sup></p>
-          <details><summary>Reference</summary><p className="muted">1. {MODS[cur].ref}</p></details>
-        </div>
-      )}
-      <p className="demo-isi"><strong>Safety information</strong> stays docked on every module. Fictional: do not use in patients with Condition B.</p>
-    </Frame>
-  );
-}
-
-/* 4. One system, two conditions -------------------------------------------- */
-const THEMES = {
-  a: { name: "Condition A", accent: "#3f6fd8", soft: "#e6edfb", shape: "50%" },
-  b: { name: "Condition B", accent: "#23775a", soft: "#e2f3ec", shape: "14px" },
-};
-function OneSystem() {
-  const [t, setT] = useState<"a" | "b">("a");
-  const th = THEMES[t];
-  return (
-    <>
-      <fieldset className="seg" style={{ marginBottom: "1rem" }}>
-        <legend className="sr-only">Condition</legend>
-        {(["a", "b"] as const).map((k) => (
-          <label key={k}><input type="radio" name="demo-cond" checked={t === k} onChange={() => { setT(k); play("press"); announce(`${THEMES[k].name} theme`); }} /><span>{THEMES[k].name}</span></label>
-        ))}
-      </fieldset>
-      <Frame label={`Fictional patient website · ${th.name}`}>
-        <div className="demo-theme" style={{ ["--d-accent" as string]: th.accent, ["--d-soft" as string]: th.soft, ["--d-shape" as string]: th.shape }}>
-          <div className="dt-hero"><span className="dt-ill" aria-hidden="true" /><div><h3>Living with {th.name}</h3><p>Plain-language answers for patients and caregivers.</p><span className="dt-btn">How to take it</span></div></div>
-          <div className="dt-row">{["What it is", "How to take it", "Safety"].map((x) => <div key={x} className="dt-card"><strong>{x}</strong><span>Same component, {th.name} tokens</span></div>)}</div>
-        </div>
-      </Frame>
-      <p className="muted" style={{ marginTop: ".8rem", fontSize: ".9rem" }}>Switch the condition: colour, illustration shape and tone change. The structure never does.</p>
-    </>
-  );
-}

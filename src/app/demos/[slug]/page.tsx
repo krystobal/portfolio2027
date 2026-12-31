@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const d = DEMOS.find((x) => x.slug === slug);
   if (!d) return {};
-  return pageMeta({ title: d.seoTitle, path: `/demos/${d.slug}`, description: d.challenge });
+  return pageMeta({ title: d.seoTitle, path: `/demos/${d.slug}`, description: d.challenge, noindex: !d.approved });
 }
 
 /** v1.0: no Result/Scope tag; category icon; the separator is a real middle dot again. */

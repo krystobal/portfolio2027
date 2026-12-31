@@ -1,7 +1,7 @@
 /* Psychiatry demo (v3.4). Reuses .hm-controls / .hm-seg / .hm-frame from demo-haematology.css
    and .pb-switch / .pb-ev-btn from demo-profile-builder.css. --c = fictional theme colour per site. */
 .ps-count{margin:-.3rem 0 .8rem;font-size:.88rem}
-.ps-count strong{margin-right:.4rem;color:var(--accent,#e0332e)}
+.ps-count strong{margin-right:.4rem;color:var(--signal-text)}
 .ps-body{display:flex;flex-direction:column;gap:0;padding:0!important;overflow:hidden}
 .ps-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1rem;border-bottom:3px solid var(--c);transition:border-color .4s ease}
 .ps-logo{display:inline-flex;align-items:center;gap:.5rem;font-weight:700}
@@ -14,7 +14,7 @@
 .ps-hero{padding:1.4rem;border-radius:.9rem;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 35%,transparent),color-mix(in srgb,var(--c) 8%,transparent));transition:background .4s ease}
 .ps-hero h3,.ps-page h3{margin:0 0 .4rem}
 .ps-hero h3:focus,.ps-page h3:focus{outline:none}
-.ps-hero h3:focus-visible,.ps-page h3:focus-visible{outline:2px solid var(--accent,#e0332e);outline-offset:4px}
+.ps-hero h3:focus-visible,.ps-page h3:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
 .ps-cards,.ps-two{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
 .ps-two{grid-template-columns:1fr 1fr;margin-top:.8rem}
 .ps-card{display:flex;flex-direction:column;gap:.25rem;text-align:left;padding:.9rem;border-radius:.8rem;border:1px solid color-mix(in srgb,currentColor 15%,transparent);background:transparent;color:inherit;font:inherit;cursor:pointer;transition:border-color .2s ease,transform .2s ease}
@@ -22,11 +22,11 @@
 .ps-card span:last-child{font-size:.82rem;opacity:.7}
 .ps-ico{width:1.6rem;height:1.6rem;border-radius:.5rem;background:color-mix(in srgb,var(--c) 30%,transparent);margin-bottom:.3rem}
 .ps-next{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1rem;border-radius:.8rem;background:color-mix(in srgb,var(--c) 12%,transparent)}
-.ps-btn{background:var(--c)!important}
+.ps-btn{background:var(--c)!important;color:#fff!important}
 .ps-foot{font-size:.75rem;opacity:.6;padding-top:.2rem}
 .ps-isi{position:sticky;top:0;align-self:start;margin:1rem 1rem 1rem 0;padding:.9rem;border-radius:.8rem;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 4%,transparent);font-size:.8rem;max-height:22rem;overflow:auto}
 .ps-isi p{margin:.5rem 0 0}
-.ps-card:focus-visible,.ps-nav button:focus-visible,.ps-tray button:focus-visible{outline:2px solid var(--accent,#e0332e);outline-offset:2px}
+.ps-card:focus-visible,.ps-nav button:focus-visible,.ps-tray button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 
 .ps[data-device="mobile"] .ps-layout{grid-template-columns:1fr;max-height:30rem}
 .ps[data-device="mobile"] .ps-cards,.ps[data-device="mobile"] .ps-two{grid-template-columns:1fr}
@@ -38,8 +38,8 @@
 .ps-tray-body p{margin:0 0 .5rem}
 
 /* Spec view: outline and label every shared component */
-.ps[data-parts] [data-part]{position:relative;outline:2px dashed var(--accent,#e0332e);outline-offset:3px}
-.ps[data-parts] [data-part]::before{content:attr(data-part);position:absolute;top:-.6rem;left:.5rem;z-index:2;padding:.05rem .4rem;border-radius:.3rem;background:var(--accent,#e0332e);color:#fff;font:600 .65rem/1.4 var(--font-mono,monospace);letter-spacing:.03em}
+.ps[data-parts] [data-part]{position:relative;outline:2px dashed var(--signal);outline-offset:3px}
+.ps[data-parts] [data-part]::before{content:attr(data-part);position:absolute;top:-.6rem;left:.5rem;z-index:2;padding:.05rem .4rem;border-radius:.3rem;background:var(--signal);color:#141210;font:600 .65rem/1.4 var(--font-mono,monospace);letter-spacing:.03em}
 @media (max-width:640px){.ps-layout{grid-template-columns:1fr}.ps-isi{position:static;margin:0 1rem 1rem}.ps-cards{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ps-head,.ps-mark,.ps-hero,.ps-card,.ps-tray-body{transition:none}}
 @media (forced-colors:active){.ps[data-parts] [data-part]{outline-color:Highlight}.ps-tray{background:Canvas;color:CanvasText}}

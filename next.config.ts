@@ -65,7 +65,7 @@ const nextConfig: NextConfig = {
     const base = [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       // v2.2: browsers always use HTTPS for this site for 2 years (no preload until the domain is final).
       { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
